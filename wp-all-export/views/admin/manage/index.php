@@ -86,11 +86,11 @@ $columns = apply_filters('pmxe_manage_imports_columns', $columns);
     <div class="tablenav">
         <div class="alignleft actions">
             <select name="bulk-action">
-                <option value="" selected="selected"><?php esc_html_e('Bulk Actions', 'wp-all-export') ?></option>
+                <option value="" selected="selected"><?php esc_html_e('Bulk actions', 'wp-all-export') ?></option>
                 <option value="delete"><?php esc_html_e('Delete', 'wp-all-export') ?></option>
             </select>
             <input type="submit" value="<?php esc_attr_e('Apply', 'wp-all-export') ?>" name="doaction"
-                   id="doaction" class="button-secondary action"/>
+                   id="doaction" class="button button-secondary action"/>
         </div>
 
         <?php if ($page_links): ?>
@@ -230,7 +230,8 @@ $columns = apply_filters('pmxe_manage_imports_columns', $columns);
                                             }
                                             // Disable scheduling options for User exports if User Export Add-On isn't enabled
                                             if (
-                                                ((in_array('users', $item['options']['cpt']) || in_array('shop_customer', $item['options']['cpt'])) && !$addons->isUserAddonActive()) ||
+                                                (in_array('users', $item['options']['cpt']) && !$addons->isUserAddonActive()) ||
+                                                (in_array('shop_customer', $item['options']['cpt']) && !$addons->isUserProAddonActive()) ||
                                                 ($item['options']['export_type'] == 'advanced' && $item['options']['wp_query_selector'] == 'wp_user_query' && !$addons->isUserAddonActive())
                                             ) {
                                                 ?>
@@ -501,7 +502,7 @@ $columns = apply_filters('pmxe_manage_imports_columns', $columns);
 
 		<div class="alignleft actions">
 			<select name="bulk-action2">
-				<option value="" selected="selected"><?php esc_html_e('Bulk Actions', 'wp-all-export') ?></option>
+				<option value="" selected="selected"><?php esc_html_e('Bulk actions', 'wp-all-export') ?></option>
 				<?php if ( empty($type) or 'trash' != $type): ?>
 					<option value="delete"><?php esc_html_e('Delete', 'wp-all-export') ?></option>
 				<?php else: ?>
@@ -509,7 +510,7 @@ $columns = apply_filters('pmxe_manage_imports_columns', $columns);
 					<option value="delete"><?php esc_html_e('Delete Permanently', 'wp-all-export')?></option>
 				<?php endif ?>
 			</select>
-			<input type="submit" value="<?php esc_attr_e('Apply', 'wp-all-export') ?>" name="doaction2" id="doaction2" class="button-secondary action" />
+			<input type="submit" value="<?php esc_attr_e('Apply', 'wp-all-export') ?>" name="doaction2" id="doaction2" class="button button-secondary action" />
 		</div>
 	</div>
 	<div class="clear"></div>

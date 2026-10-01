@@ -52,7 +52,7 @@ function pmxe_wp_ajax_wpae_preview(){
 		$postTypes           = [];
 		$exportqueryPostType = [];
 
-		if ( isset( $exportOptions['exportquery'] ) && ! empty( $exportOptions['exportquery']->query['post_type'] ) ) {
+		if ( isset( $exportOptions['exportquery'] ) && is_object( $exportOptions['exportquery'] ) && property_exists( $exportOptions['exportquery'], 'query' ) && ! empty( $exportOptions['exportquery']->query['post_type'] ) ) {
 			$exportqueryPostType = [ $exportOptions['exportquery']->query['post_type'] ];
 		}
 

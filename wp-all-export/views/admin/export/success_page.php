@@ -8,7 +8,7 @@ if(empty($update_previous->options['cpt'])) {
 	$postTypes           = [];
 	$exportqueryPostType = [];
 
-	if ( isset( $update_previous->options['exportquery'] ) && ! empty( $update_previous->options['exportquery']->query['post_type'] ) ) {
+	if ( isset( $update_previous->options['exportquery'] ) && is_object( $update_previous->options['exportquery'] ) && property_exists( $update_previous->options['exportquery'], 'query' ) && ! empty( $update_previous->options['exportquery']->query['post_type'] ) ) {
 		$exportqueryPostType = [ $update_previous->options['exportquery']->query['post_type'] ];
 	}
 

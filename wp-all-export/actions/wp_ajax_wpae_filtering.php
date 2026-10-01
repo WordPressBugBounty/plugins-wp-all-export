@@ -31,7 +31,7 @@ function pmxe_wp_ajax_wpae_filtering(){
 		$postTypes           = [];
 		$exportqueryPostType = [];
 
-		if ( isset( $post['exportquery'] ) && ! empty( $post['exportquery']->query['post_type'] ) ) {
+		if ( isset( $post['exportquery'] ) && is_object( $post['exportquery'] ) && property_exists( $post['exportquery'], 'query' ) && ! empty( $post['exportquery']->query['post_type'] ) ) {
 			$exportqueryPostType = [ $post['exportquery']->query['post_type'] ];
 		}
 
@@ -64,7 +64,7 @@ function pmxe_wp_ajax_wpae_filtering(){
 
 	$response['html'] = ob_get_clean();
 
-	if ( (XmlExportEngine::$is_user_export && (isset($post['cpt']) && $post['cpt'] != 'shop_customer') && !$addons->isUserAddonActive()) || XmlExportEngine::$is_comment_export || XmlExportEngine::$is_taxonomy_export || (isset($post['cpt']) && $post['cpt'] == 'shop_customer' && (!$addons->isUserAddonActive() || PMUE_EDITION != 'paid')) )
+	if ( (XmlExportEngine::$is_user_export && (isset($post['cpt']) && $post['cpt'] != 'shop_customer') && !$addons->isUserAddonActive()) || XmlExportEngine::$is_comment_export || XmlExportEngine::$is_taxonomy_export || (isset($post['cpt']) && $post['cpt'] == 'shop_customer' && !$addons->isUserProAddonActive()) )
 	{
 		$response['btns'] = '';
 		exit(json_encode($response)); die;
@@ -116,7 +116,7 @@ function pmxe_wp_ajax_wpae_filtering(){
 
 
         <?php
-        if($addons->isUserAddonActive() && PMUE_EDITION == 'paid') {
+        if($addons->isUserProAddonActive()) {
             ?>
             <input type="hidden" id="user_add_on_pro_installed" value="1" />
             <?php
@@ -132,8 +132,8 @@ function pmxe_wp_ajax_wpae_filtering(){
         ?>
 
         <div class="wpallexport-free-edition-notice" id="migrate-users-notice" style="padding: 20px; margin-bottom: 10px; display: none;">
-            <a class="upgrade_link" target="_blank" href="https://www.wpallimport.com/checkout/?edd_action=add_to_cart&download_id=5839967&discount=welcome-upgrade-99&edd_options%5Bprice_id%5D=1&utm_source=export-plugin-free&utm_medium=upgrade-notice&utm_campaign=migrate-users"><?php esc_html_e('Upgrade to the Pro edition of WP All Export to Migrate Users', 'wp-all-export');?></a>
-            <p><?php esc_html_e('If you already own it, remove the free edition and install the Pro edition.', 'wp-all-export');?></p>
+            <a class="upgrade_link" target="_blank" href="https://www.wpallimport.com/checkout/?edd_action=add_to_cart&amp;download_id=5839954&amp;discount=welcome-upgrade-169&amp;edd_options%5Bprice_id%5D=1&amp;utm_source=export-plugin-free&amp;utm_medium=upgrade-notice&amp;utm_campaign=migrate-users"><?php esc_html_e('The User Export Package is required to Migrate Users', 'wp-all-export');?></a>
+            <p><?php esc_html_e('If you already own it, remove the WP All Export free edition and install the User Export Package\'s plugins.', 'wp-all-export');?></p>
         </div>
 
     <?php if(isset($post['cpt'])) { ?>
@@ -144,14 +144,14 @@ function pmxe_wp_ajax_wpae_filtering(){
         </span>
     <?php } ?>
 	<span class="wp_all_export_btn_with_note">
-		<input type="submit" class="button wpallexport-large-button" value="<?php esc_html_e('Customize Export File', 'wp-all-export') ?>"/>
+		<input type="submit" class="button wpallexport-large-button wpallexport-continue-button" value="<?php esc_html_e('Customize Export File', 'wp-all-export') ?>"/>
 		<span class="auto-generate-template">&nbsp;</span>
 	</span>
 	<?php
 	else:
 	?>	
 	<span class="wp_all_export_btn_with_note">
-		<input type="submit" class="button wpallexport-large-button" value="<?php esc_html_e('Customize Export File', 'wp-all-export') ?>"/>
+		<input type="submit" class="button wpallexport-large-button wpallexport-continue-button" value="<?php esc_html_e('Customize Export File', 'wp-all-export') ?>"/>
 	</span>
 	<?php
 	endif;

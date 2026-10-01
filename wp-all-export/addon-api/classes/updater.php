@@ -164,6 +164,11 @@ class PMXE_Addon_Updater {
 
         if ( ! is_object( $update_cache ) || empty( $update_cache->response ) || empty( $update_cache->response[ $this->name ] ) ) {
 
+            // On a multisite subsite the update_plugins transient is never populated, so it reads back as false.
+            if ( ! is_object( $update_cache ) ) {
+                $update_cache = new \stdClass;
+            }
+
             $cache_key    = md5( 'edd_plugin_' . sanitize_key( $this->name ) . '_version_info' );
             $version_info = get_transient( $cache_key );
 

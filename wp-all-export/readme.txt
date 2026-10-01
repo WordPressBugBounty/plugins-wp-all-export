@@ -1,8 +1,8 @@
 === WP All Export – Drag & Drop Export to Any Custom CSV, XML & Excel ===
 Contributors: soflyy, wpallimport
 Requires at least: 5.0
-Tested up to: 7.0
-Stable tag: 1.5.0
+Tested up to: 7.1
+Stable tag: 1.6.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -200,6 +200,12 @@ Yes. Our plugin automatically detects all custom fields, categories, and tags cr
 If you are using the free version of the plugin, you can obtain support through the WordPress.org community forums. If you have purchased the premium version, you can email us directly and we will respond as quickly as we can, typically in less than one business day.
 
 == Changelog ==
+
+= 1.6.0 =
+* improvement: UI updates
+* bug fix: restore the drag & drop editor when exporting users with the free User Export Add-On
+* bug fix: plugins screen fatal on multisite subsites
+* bug fix: resolve various PHP notices
 
 = 1.5.0 =
 * security improvement: require nonce verification for the export cancel and process actions to prevent CSRF

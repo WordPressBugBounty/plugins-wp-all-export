@@ -17,10 +17,18 @@ function pmxe_admin_head(){
 	$input = new PMXE_Input();
 	$export_id = $input->get('id', false);
 	$export_action = $input->get('action', false);	
-	if ($export_id){
+	// Both values are emitted into JavaScript string literals and both come
+	// from the request, where either can be an array.
+	//
+	// The id is gated on the handler's own predicate and emitted verbatim
+	// rather than cast, because it is sent back as the id of the next request:
+	// it has to name the same session PMXE_Handler resolved for this one, and
+	// casting breaks that agreement. The action is checked before esc_js(),
+	// which casts internally.
+	if ( PMXE_Handler::is_usable_import_id( $export_id ) ) {
 		?>
 		<script type="text/javascript">
-			var export_id = '<?php echo intval($export_id); ?>';
+			var export_id = '<?php echo esc_js( (string) $export_id ); ?>';
 		</script>
 		<?php
 	}
@@ -33,7 +41,7 @@ function pmxe_admin_head(){
 				GoogleMerchants.constant('NONCE', '<?php echo esc_js($wp_all_export_ajax_nonce); ?>');
 			}
 			var ajaxurl = '<?php echo esc_url( admin_url( "admin-ajax.php" ) ); ?>';
-			var export_action = '<?php echo esc_js($export_action); ?>';
+			var export_action = '<?php echo esc_js( is_scalar( $export_action ) ? (string) $export_action : '' ); ?>';
 			var wp_all_export_security = '<?php echo esc_js($wp_all_export_ajax_nonce); ?>';
 		</script>
 	<?php

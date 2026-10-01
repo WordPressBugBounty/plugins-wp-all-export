@@ -252,7 +252,7 @@
 
 	var resetDraggable = function() {
 
-		var $draggableSelector = vm.availableDataSelector.find("li:not(.available_sub_section)");
+		var $draggableSelector = vm.availableDataSelector.find("li:not(.available_sub_section):not(.wpallexport_disabled)");
 
 		if($draggableSelector.data('ui-draggable')){
 			$draggableSelector.draggable('destroy');
@@ -473,10 +473,6 @@
 	// autoselect input content on click
 	$(document).on('click', 'input.selectable', function () {
 		$(this).select();
-	});
-
-	$('.pmxe_choosen').each(function(){
-		$(this).find(".choosen_input").select2({tags: $(this).find('.choosen_values').html().split(',')});
 	});
 
 	// choose file form: option selection dynamic
@@ -2117,9 +2113,9 @@
 	    	$('ol#columns').find('li.placeholder').fadeOut();
 
 
-            if (vm.availableDataSelector.find('li.wp_all_export_auto_generate').length)
+            if (vm.availableDataSelector.find('li.wp_all_export_auto_generate:not(.wpallexport_disabled)').length)
 	    	{
-	    		vm.availableDataSelector.find('li.wp_all_export_auto_generate, li.pmxe_cats').each(function(i, e){
+	    		vm.availableDataSelector.find('li.wp_all_export_auto_generate:not(.wpallexport_disabled), li.pmxe_cats:not(.wpallexport_disabled)').each(function(i, e){
 		    		var $clone = $(this).clone();
 		    		$clone.attr('rel', i);
 
@@ -2140,7 +2136,7 @@
 	    	}
 	    	else
 	    	{
-	    		vm.availableDataSelector.find('div.custom_column').each(function(i, e){
+	    		vm.availableDataSelector.find('li:not(.wpallexport_disabled) > div.custom_column').each(function(i, e){
 	    			var $parent = $(this).parent('li');
 		    		var $clone = $parent.clone();
 		    		$clone.attr('rel', i);

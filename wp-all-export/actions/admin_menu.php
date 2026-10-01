@@ -12,7 +12,7 @@ function pmxe_admin_menu() {
 	
 	if (current_user_can( PMXE_Plugin::$capabilities )) { // admin management options
 		
-		add_menu_page(__('WP All Export', 'wp-all-export'), __('All Export', 'wp-all-export'), PMXE_Plugin::$capabilities, 'pmxe-admin-home', array(PMXE_Plugin::getInstance(), 'adminDispatcher'), 'data:image/svg+xml;base64,' . $icon_base64, 111);
+		add_menu_page(__('WP All Export', 'wp-all-export'), __('All Export', 'wp-all-export'), PMXE_Plugin::$capabilities, 'pmxe-admin-home', array(PMXE_Plugin::getInstance(), 'adminDispatcher'), 'data:image/svg+xml;base64,' . $icon_base64, 112);
 
 		// workaround to rename 1st option to `Home`
 		$submenu['pmxe-admin-home'] = array();		

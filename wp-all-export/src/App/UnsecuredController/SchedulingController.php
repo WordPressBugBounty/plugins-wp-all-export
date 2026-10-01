@@ -102,7 +102,7 @@ class SchedulingController extends BaseController
             try {
                 $export->set(array('canceled' => 0))->execute($logger, true);
             } catch (AddonNotFoundException $e) {
-                die(esc_html($e->getMessage()));
+                $this->denyScheduledRun($e->getMessage());
             }
             if (!(int)$export->triggered and !(int)$export->processing) {
                 $this->scheduledExportService->process($export);
@@ -143,6 +143,10 @@ class SchedulingController extends BaseController
      */
     private function disableExportsThatDontHaveAddon($export)
     {
+        // Authenticated scheduled request: let the addon-installer SDK self-heal a missing
+        // companion before the add-on checks below decide whether to stop the export.
+        do_action('pmxe_scheduled_request_authenticated', $export->id);
+
         $cpt = $export->options['cpt'];
         if (!is_array($cpt)) {
             $cpt = array($cpt);
@@ -151,11 +155,13 @@ class SchedulingController extends BaseController
         $addons = new AddonService();
 
         if (
-            ((in_array('users', $cpt) || in_array('shop_customer', $cpt)) && !$addons->isUserAddonActive())
+            (in_array('users', $cpt) && !$addons->isUserAddonActive())
+            ||
+            (in_array('shop_customer', $cpt) && !$addons->isUserProAddonActive())
             ||
             ($export->options['export_type'] == 'advanced' && $export->options['wp_query_selector'] == 'wp_user_query' && !$addons->isUserAddonActive())
         ) {
-            die(wp_kses_post(\__('The User Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export')));
+            $this->denyScheduledRun(\__('The User Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export'));
         }
 
 	    if (
@@ -167,13 +173,29 @@ class SchedulingController extends BaseController
 		    ||
 		    ($export->options['export_type'] == 'advanced' && in_array($export->options['exportquery']->query['post_type'], array(array('product', 'product_variation'), )) && !$addons->isWooCommerceAddonActive() && !$addons->isWooCommerceProductAddonActive())
 	    ) {
-            die(wp_kses_post(\__('The WooCommerce Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export')));
+            $this->denyScheduledRun(\__('The WooCommerce Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export'));
         }
 
         if(in_array('acf', $export->options['cc_type']) && !$addons->isAcfAddonActive()) {
-            die(wp_kses_post(\__('The ACF Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export')));
+            $this->denyScheduledRun(\__('The ACF Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export'));
         }
 
+    }
+
+    /**
+     * Ends a scheduled run that cannot proceed, with a status the caller can act on.
+     *
+     * These refusals used to be a bare die(), which answers 200. Cron runners and monitors read the
+     * status code, so a refusal at 200 reads as a completed run and the skipped export repeats
+     * unnoticed. 424 matches what the addon-installer SDK returns for the same class of refusal.
+     *
+     * @param string $message
+     * @return void
+     */
+    private function denyScheduledRun($message)
+    {
+        $response = new JsonResponse(array('message' => $message), 424);
+        $response->render();
     }
 
 }

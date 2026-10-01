@@ -9,6 +9,10 @@ class AddonService
 		return defined('PMUE_EDITION');
 	}
 
+	public function isUserProAddonActive() {
+		return (defined('PMUE_EDITION') && PMUE_EDITION === 'paid') || defined('PMUE_PRO_VERSION');
+	}
+
     public function isWooCommerceAddonActive() {
         return defined('PMWE_EDITION');
     }

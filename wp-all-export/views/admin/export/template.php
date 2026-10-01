@@ -587,7 +587,7 @@ if(!defined('ABSPATH')) {
                             <a href="<?php echo esc_url(add_query_arg('action', 'index', esc_url($this->baseUrl))); ?>"
                                class="back rad3"><?php esc_html_e('Back', 'wp-all-export') ?></a>
 						<?php endif; ?>					
-                        <input type="submit" class="button wpallexport-large-button"
+                        <input type="submit" class="button wpallexport-large-button<?php echo ($this->isWizard) ? ' wpallexport-continue-button' : ''; ?>"
                                value="<?php echo esc_attr( ($this->isWizard) ? __('Continue', 'wp-all-export') : __('Update Template', 'wp-all-export') ); ?>"/>
 					</div>
 

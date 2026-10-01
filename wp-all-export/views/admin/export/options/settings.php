@@ -26,7 +26,7 @@ if(!defined('ABSPATH')) {
 	                            $postTypes           = [];
 	                            $exportqueryPostType = [];
 
-	                            if ( isset( $post['exportquery'] ) && ! empty( $post['exportquery']->query['post_type'] ) ) {
+	                            if ( isset( $post['exportquery'] ) && is_object( $post['exportquery'] ) && property_exists( $post['exportquery'], 'query' ) && ! empty( $post['exportquery']->query['post_type'] ) ) {
 		                            $exportqueryPostType = [ $post['exportquery']->query['post_type'] ];
 	                            }
 

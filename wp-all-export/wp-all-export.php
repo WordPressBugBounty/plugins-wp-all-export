@@ -9,7 +9,7 @@ Plugin URI: http://www.wpallimport.com/upgrade-to-wp-all-export-pro/?utm_source=
 Description: Export any post type to a CSV or XML file. Edit the exported data, and then re-import it later using WP All Import.
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Version: 1.5.0
+Version: 1.6.0
 Author: Soflyy
 */
 
@@ -67,7 +67,14 @@ else {
 	 */
 	define('PMXE_PREFIX', 'pmxe_');
 
-	define('PMXE_VERSION', '1.5.0');
+	define('PMXE_VERSION', '1.6.0');
+
+    /**
+     * Tells the addon-installer SDK that this core fires pmxe_scheduled_request_authenticated
+     * after validating a scheduled request's key. The SDK probes for this rather than comparing
+     * versions; where it is absent it assumes a core that predates the hook and cannot self-heal.
+     */
+    define('PMXE_SCHEDULED_REQUEST_AUTH_HOOK', true);
 
     define('PMXE_ASSETS_VERSION', '-1.0.3');
 
@@ -387,6 +394,27 @@ else {
         }
 
 		/**
+		 * A request value reduced to the lowercase string the dispatcher expects.
+		 *
+		 * page and action are read straight from the request and PMXE_Input
+		 * returns arrays as arrays, so ?page[]=x or ?action[]=x reached
+		 * strtolower() as an array. On PHP 8 that is an uncaught TypeError; on
+		 * 7.4 it returns null. admin_init is not confined to this plugin's
+		 * screens — admin-ajax.php fires it for logged-out requests too — so
+		 * the fatal was reachable well outside the pages the dispatcher serves.
+		 *
+		 * An array is not a value the dispatcher can match, so it becomes ''
+		 * and no controller runs, which is what the 7.4 null already amounted to.
+		 *
+		 * @param mixed $value
+		 *
+		 * @return string
+		 */
+		private static function request_slug( $value ) {
+			return is_scalar( $value ) ? strtolower( (string) $value ) : '';
+		}
+
+		/**
 		 * pre-dispatching logic for admin page controllers
 		 */
 		public function adminInit() {
@@ -439,11 +467,11 @@ else {
 			self::$session = new PMXE_Handler();
 
 			$input = new PMXE_Input();
-			$page = strtolower($input->getpost('page', ''));
+			$page = self::request_slug($input->getpost('page', ''));
 
 			if (preg_match('%^' . preg_quote(str_replace('_', '-', self::PREFIX), '%') . '([\w-]+)$%', $page)) {
 
-				$action = strtolower($input->getpost('action', 'index'));
+				$action = self::request_slug($input->getpost('action', 'index'));
 
 				// capitalize prefix and first letters of class name parts
 				$controllerName = preg_replace_callback('%(^' . preg_quote(self::PREFIX, '%') . '|_).%', array($this, "replace_callback"),str_replace('-', '_', $page));
@@ -508,7 +536,8 @@ else {
                                 }
 
                                 if (
-                                    ((in_array('users', $cpt) || in_array('shop_customer', $cpt)) && !$addons->isUserAddonActive()) ||
+                                    (in_array('users', $cpt) && !$addons->isUserAddonActive()) ||
+                                    (in_array('shop_customer', $cpt) && !$addons->isUserProAddonActive()) ||
                                     ($export->options['export_type'] == 'advanced' && $export->options['wp_query_selector'] == 'wp_user_query' && !$addons->isUserAddonActive())
                                 ) {
                                     die(wp_kses_post(\__('The User Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export')));

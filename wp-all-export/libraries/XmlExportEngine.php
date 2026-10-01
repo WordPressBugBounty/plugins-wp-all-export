@@ -392,7 +392,7 @@ if ( ! class_exists('XmlExportEngine') ){
 						: array( $this->post['cpt'] );
 				}
 
-				if (isset($this->post['exportquery']) && !empty($this->post['exportquery']->query['post_type'])) {
+				if (isset($this->post['exportquery']) && is_object($this->post['exportquery']) && property_exists($this->post['exportquery'], 'query') && !empty($this->post['exportquery']->query['post_type'])) {
 					$exportqueryPostType = [$this->post['exportquery']->query['post_type']];
 				}
 
@@ -787,7 +787,9 @@ if ( ! class_exists('XmlExportEngine') ){
                     if($slug == 'cf' && XmlExportEngine::$is_user_export) {
                         ?>
                         <div class="wpallexport-free-edition-notice">
-                            <a class="upgrade_link" target="_blank" href="https://www.wpallimport.com/checkout/?edd_action=add_to_cart&download_id=5839967&discount=welcome-upgrade-99&edd_options%5Bprice_id%5D=1&utm_source=export-plugin-free&utm_medium=upgrade-notice&utm_campaign=export-user-meta">Upgrade to the Pro edition of WP All Export to Export User Meta</a>
+                            <p><?php esc_html_e('The User Export Package is Required to Export User Meta.', 'wp-all-export'); ?></p>
+                            <a class="upgrade_link" target="_blank" href="https://www.wpallimport.com/checkout/?edd_action=add_to_cart&amp;download_id=5839954&amp;discount=welcome-upgrade-169&amp;edd_options%5Bprice_id%5D=1&amp;utm_source=export-plugin-free&amp;utm_medium=upgrade-notice&amp;utm_campaign=export-user-meta"><?php
+                                esc_html_e('Purchase the User Export Package', 'wp-all-export'); ?></a>
                         </div>
                         <?php
                     }
@@ -796,7 +798,9 @@ if ( ! class_exists('XmlExportEngine') ){
                     if($slug == 'other' && XmlExportEngine::$is_user_export) {
                         ?>
                         <div class="wpallexport-free-edition-notice">
-                            <a class="upgrade_link" target="_blank" href="https://www.wpallimport.com/checkout/?edd_action=add_to_cart&download_id=5839967&discount=welcome-upgrade-99&edd_options%5Bprice_id%5D=1&utm_source=export-plugin-free&utm_medium=upgrade-notice&utm_campaign=export-advanced-user-data">Upgrade to the Pro edition of WP All Export to Export Advanced Fields</a>
+                            <p><?php esc_html_e('The User Export Package is Required to Export Advanced Fields.', 'wp-all-export'); ?></p>
+                            <a class="upgrade_link" target="_blank" href="https://www.wpallimport.com/checkout/?edd_action=add_to_cart&amp;download_id=5839954&amp;discount=welcome-upgrade-169&amp;edd_options%5Bprice_id%5D=1&amp;utm_source=export-plugin-free&amp;utm_medium=upgrade-notice&amp;utm_campaign=export-advanced-user-data"><?php
+                                esc_html_e('Purchase the User Export Package', 'wp-all-export'); ?></a>
                         </div>
                         <?php
                     }
