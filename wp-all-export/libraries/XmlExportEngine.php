@@ -18,18 +18,6 @@ if ( ! class_exists('XmlExportEngine') ){
 		const VARIATION_USE_PARENT_TITLE = 1;
 		const VARIATION_USE_DEFAULT_TITLE = 2;
 
-		/**
-		 * Custom XML Loop begin statement
-		 * @var string
-		 */
-		const XML_LOOP_START = '<!-- BEGIN LOOP -->';
-
-		/**
-		 * Custom XML Loop end statement
-		 * @var string
-		 */
-		const XML_LOOP_END = '<!-- END LOOP -->';
-
 		const EXPORT_TYPE_GOOLE_MERCHANTS = 'XmlGoogleMerchants';
 		const EXPORT_TYPE_XML = 'xml';
 		const EXPORT_TYPE_CSV = 'csv';
@@ -469,7 +457,6 @@ if ( ! class_exists('XmlExportEngine') ){
 
             self::$implode = apply_filters('wp_all_export_implode_delimiter', self::$implode, self::$exportID);
 
-            if ( !empty(self::$exportOptions['xml_template_type']) && in_array(self::$exportOptions['xml_template_type'], array('custom', 'XmlGoogleMerchants')) ) self::$implode = '#delimiter#';
 
 			self::$taxonomy_export   = new XmlExportTaxonomy();
             self::$custom_record_export = new XmlExportCustomRecord();
@@ -593,10 +580,10 @@ if ( ! class_exists('XmlExportEngine') ){
                 // Prepare existing WooCommerce data
                 self::$woo_export->init($this->_existing_meta_keys);
 
-                if(self::get_addons_service()->isWooCommerceAddonActive()) {
-                    // Prepare existing WooCommerce Coupon data
-                    self::$woo_coupon_export->init($this->_existing_meta_keys);
-                }
+            }
+            if(self::get_addons_service()->isWooCommerceAddonActive()) {
+                // Prepare existing WooCommerce Coupon data
+                self::$woo_coupon_export->init($this->_existing_meta_keys);
             }
             if(XmlExportEngine::$woo_order_export) {
                 // Prepare existing WooCommerce Order data
@@ -659,7 +646,9 @@ if ( ! class_exists('XmlExportEngine') ){
 				'cc_settings' => array()
 			);				
 
-			self::$woo_order_export->get_fields_options( $fields, $field_keys );
+			if (self::$woo_order_export) {
+				self::$woo_order_export->get_fields_options( $fields, $field_keys );
+			}
 
 			$available_sections = apply_filters("wp_all_export_available_sections", $this->available_sections);
 
@@ -1237,81 +1226,6 @@ if ( ! class_exists('XmlExportEngine') ){
 
 			return ob_get_clean();
 
-		}
-
-		public function parse_custom_xml_template(){
-
-			preg_match("%". self::XML_LOOP_START ."(.*)". self::XML_LOOP_END ."%", $this->post['custom_xml_template'], $matches);
-			$parts = explode(self::XML_LOOP_START, $this->post['custom_xml_template']);
-			$loopContent = $parts[1];
-			$parts = explode(self::XML_LOOP_END, $loopContent);
-			$loopContent = $parts[0];
-			$line_numbers = substr_count($loopContent, "\n") +1;
-
-			$result['original_post_loop'] = $loopContent;
-			$result['line_numbers'] = $line_numbers;
-
-			$custom_xml_template = str_replace("\n", "", $this->post['custom_xml_template']);
-			// retrieve XML header
-			preg_match("%(.*)". self::XML_LOOP_START ."%", $custom_xml_template, $matches);					
-			$result['custom_xml_template_header'] = empty($matches[1]) ? '' : rtrim($matches[1]);
-			// retrieve XML POST LOOP
-			preg_match("%". self::XML_LOOP_START ."(.*)". self::XML_LOOP_END ."%", $custom_xml_template, $matches);
-			$result['custom_xml_template_loop'] = empty($matches[1]) ? '' : rtrim($matches[1]);
-			// retrieve XML footer
-			preg_match("%". self::XML_LOOP_END ."(.*)%", $custom_xml_template, $matches);
-			$result['custom_xml_template_footer'] = empty($matches[1]) ? '' : $matches[1];
-
-			// Validate Custom XML Template header
-			if ( empty($result['custom_xml_template_header']) )
-			{
-				$this->errors->add('form-validation', __('Missing custom XML template header.', 'wp-all-export'));
-			}
-			// Validate Custom XML Template post LOOP
-			if ( empty($result['custom_xml_template_loop']) )
-			{
-				$this->errors->add('form-validation', __('Missing custom XML template post loop.', 'wp-all-export'));
-			}
-			// Validate Custom XML Template footer
-			if ( empty($result['custom_xml_template_footer']) )
-			{
-				$this->errors->add('form-validation', __('Missing custom XML template footer.', 'wp-all-export'));
-			}
-
-			if ( ! $this->errors->get_error_codes()) {
-
-				// retrieve all placeholders in the XML loop
-				preg_match_all("%(\[[^\]\[]*\])%", $result['custom_xml_template_loop'], $matches); 
-				$loop_placeholders = empty($matches) ? array() : $matches[0];
-
-				$field_keys = array();					
-				// looking for placeholders e.q. {Post Type}, {Title}
-				if ( ! empty($loop_placeholders) ){
-
-					foreach ($loop_placeholders as $snippet) {  
-					  preg_match("%\{(.*)\}%", $snippet, $matches);
-					  if ( ! empty($matches[1]) ) $field_keys[] = $matches[1];
-					}			
-				}
-
-				preg_match_all("%(\{[^\}\{]*\})%", $result['custom_xml_template_loop'], $matches); 
-				$loop_placeholders = empty($matches) ? array() : $matches[0];
-
-				$field_keys = array();					
-				// looking for placeholders e.q. {Post Type}, {Title}
-				if ( ! empty($loop_placeholders) ){
-
-					foreach ($loop_placeholders as $snippet) {  
-					  preg_match("%\{(.*)\}%", $snippet, $matches);
-					  if ( ! empty($matches[1]) and ! in_array($matches[1], $field_keys)) $field_keys[] = $matches[1];
-					}			
-				}			
-					
-				if (!empty($field_keys)){
-					$result['custom_xml_template_options'] = $this->get_fields_options( $field_keys );						
-				}
-			}
-			return $result;
 		}
 
 		/**

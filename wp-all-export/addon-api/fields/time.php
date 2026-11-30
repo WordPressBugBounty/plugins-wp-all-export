@@ -12,6 +12,6 @@ class PMXE_Addon_Time_Field extends PMXE_Addon_Field {
         }
         $format = $this->settings['time_format'] ?? 'H:i:s';
 
-        return wp_date( $format, strtotime( $this->value ) );
+        return gmdate( $format, strtotime( $this->value ) );
     }
 }

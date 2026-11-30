@@ -139,6 +139,7 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
             PMXE_Plugin::$session->set('wp_query_selector', $post['wp_query_selector']);
             PMXE_Plugin::$session->set('taxonomy_to_export', $post['taxonomy_to_export']);
             PMXE_Plugin::$session->set('created_at_version', $post['created_at_version']);
+            PMXE_Plugin::$session->set('csv_escape', \Wpae\Csv\CsvWriter::ESCAPE_RFC);
             PMXE_Plugin::$session->set('sub_post_type_to_export', $post['sub_post_type_to_export']);
 
             if (!empty($post['auto_generate'])) {
@@ -189,11 +190,11 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
 
         if ($this->isWizard) {
             // New export
-            $DefaultOptions = (PMXE_Plugin::$session->has_session() ? PMXE_Plugin::$session->get_clear_session_data() : array()) + $default;
+            $DefaultOptions = (PMXE_Plugin::$session->has_session() ? PMXE_Plugin::$session->get_clear_session_data() : array()) + $default + array('csv_escape' => \Wpae\Csv\CsvWriter::ESCAPE_RFC);
             $post = $this->input->post($DefaultOptions);
         } else {
             // Edit export
-            $DefaultOptions = $this->data['export']->options + $default;
+            $DefaultOptions = $this->data['export']->options + $default + array('csv_escape' => \Wpae\Csv\CsvWriter::ESCAPE_BACKSLASH);
 
             if (empty($this->data['export']->options['export_variations'])) {
                 $DefaultOptions['export_variations'] = XmlExportEngine::VARIABLE_PRODUCTS_EXPORT_PARENT_AND_VARIATION;
@@ -241,7 +242,7 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
 
         } elseif ($this->input->post('is_submitted')) {
 
-            if (empty($post['cc_type'][0]) && !in_array($post['xml_template_type'], array('custom', 'XmlGoogleMerchants'))) {
+            if (empty($post['cc_type'][0])) {
                 $this->errors->add('form-validation', __('You haven\'t selected any columns for export.', 'wp-all-export'));
             }
 
@@ -249,7 +250,7 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
                 $this->errors->add('form-validation', __('CSV delimiter must be specified.', 'wp-all-export'));
             }
 
-            if ('xml' == $post['export_to'] && !in_array($post['xml_template_type'], array('custom', 'XmlGoogleMerchants'))) {
+            if ('xml' == $post['export_to']) {
                 $post['main_xml_tag'] = preg_replace('/[^a-z0-9_]/i', '', $post['main_xml_tag']);
                 if (empty($post['main_xml_tag'])) {
                     $this->errors->add('form-validation', __('Main XML Tag is required.', 'wp-all-export'));
@@ -262,35 +263,6 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
 
                 if ($post['main_xml_tag'] == $post['record_xml_tag']) {
                     $this->errors->add('form-validation', __('Main XML Tag equals to Single Record XML Tag.', 'wp-all-export'));
-                }
-            }
-
-            if (($post['export_to'] == XmlExportEngine::EXPORT_TYPE_XML) && in_array($post['xml_template_type'], array('custom', 'XmlGoogleMerchants'))) {
-
-                if (empty($post['custom_xml_template'])) {
-                    $this->errors->add('form-validation', __('XML template is empty.', 'wp-all-export'));
-                }
-
-                // Convert Custom XML template to default
-                if (!empty($post['custom_xml_template'])) {
-
-                    $post['custom_xml_template'] = str_replace('<ID>', '<id>', $post['custom_xml_template']);
-                    $post['custom_xml_template'] = str_replace('</ID>', '</id>', $post['custom_xml_template']);
-
-                    $post['custom_xml_template'] = str_replace("<!-- BEGIN POST LOOP -->", "<!-- BEGIN LOOP -->", $post['custom_xml_template']);
-                    $post['custom_xml_template'] = str_replace("<!-- END POST LOOP -->", "<!-- END LOOP -->", $post['custom_xml_template']);
-
-                    $this->data['engine'] = new XmlExportEngine($post, $this->errors);
-
-                    $this->data['engine']->init_additional_data();
-
-                    $this->data = array_merge($this->data, $this->data['engine']->init_available_data());
-
-                    $result = $this->data['engine']->parse_custom_xml_template();
-
-                    if (!$this->errors->get_error_codes()) {
-                        $post = array_merge($post, $result);
-                    }
                 }
             }
 
@@ -490,24 +462,24 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
                 $post_types = PMXE_Plugin::$session->get('cpt');
                 if (!empty($post_types)) {
                     if (in_array('users', $post_types)) {
-                        $friendly_name = 'Users Export - ' . wp_date("Y F d H:i");
+                        $friendly_name = 'Users Export - ' . date_i18n("Y F d H:i");
                     } elseif (in_array('shop_customer', $post_types)) {
-                        $friendly_name = 'Customers Export - ' . wp_date("Y F d H:i");
+                        $friendly_name = 'Customers Export - ' . date_i18n("Y F d H:i");
                     } elseif (in_array('comments', $post_types)) {
-                        $friendly_name = 'Comments Export - ' . wp_date("Y F d H:i");
+                        $friendly_name = 'Comments Export - ' . date_i18n("Y F d H:i");
                     } elseif (in_array('taxonomies', $post_types)) {
                         $tx = get_taxonomy(PMXE_Plugin::$session->get('taxonomy_to_export'));
                         if (!empty($tx->labels->name)) {
-                            $friendly_name = $tx->labels->name . ' Export - ' . wp_date("Y F d H:i");
+                            $friendly_name = $tx->labels->name . ' Export - ' . date_i18n("Y F d H:i");
                         } else {
-                            $friendly_name = 'Taxonomy Terms Export - ' . wp_date("Y F d H:i");
+                            $friendly_name = 'Taxonomy Terms Export - ' . date_i18n("Y F d H:i");
                         }
                     } else {
                         $post_type_details = get_post_type_object(array_shift($post_types));
-                        $friendly_name = $post_type_details->labels->name . ' Export - ' . wp_date("Y F d H:i");
+                        $friendly_name = $post_type_details->labels->name . ' Export - ' . date_i18n("Y F d H:i");
                     }
                 } else {
-                    $friendly_name = 'WP_Query Export - ' . wp_date("Y F d H:i");
+                    $friendly_name = 'WP_Query Export - ' . date_i18n("Y F d H:i");
                 }
 
                 PMXE_Plugin::$session->set('friendly_name', $friendly_name);
@@ -532,7 +504,7 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
             )->save();
 
             // create an import for this export
-            if ($export->options['export_to'] == 'csv' || !in_array($export->options['xml_template_type'], array('custom', 'XmlGoogleMerchants'))) PMXE_Wpallimport::create_an_import($export);
+            PMXE_Wpallimport::create_an_import($export);
             PMXE_Plugin::$session->set('update_previous', $export->id);
             PMXE_Plugin::$session->save_data();
 
@@ -553,35 +525,35 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
         $post_types = PMXE_Plugin::$session->get('cpt');
         if (!empty($post_types)) {
             if (in_array('users', $post_types)) {
-                $friendly_name = 'Users Export - ' . wp_date("Y F d H:i");
+                $friendly_name = 'Users Export - ' . date_i18n("Y F d H:i");
                 return $friendly_name;
             } elseif (in_array('shop_customer', $post_types)) {
-                $friendly_name = 'Customers Export - ' . wp_date("Y F d H:i");
+                $friendly_name = 'Customers Export - ' . date_i18n("Y F d H:i");
                 return $friendly_name;
             } elseif (in_array('comments', $post_types)) {
-                $friendly_name = 'Comments Export - ' . wp_date("Y F d H:i");
+                $friendly_name = 'Comments Export - ' . date_i18n("Y F d H:i");
                 return $friendly_name;
             } elseif (in_array('taxonomies', $post_types)) {
                 $tx = get_taxonomy($post['taxonomy_to_export']);
                 if (!empty($tx->labels->name)) {
-                    $friendly_name = $tx->labels->name . ' Export - ' . wp_date("Y F d H:i");
+                    $friendly_name = $tx->labels->name . ' Export - ' . date_i18n("Y F d H:i");
                     return $friendly_name;
                 } else {
-                    $friendly_name = 'Taxonomy Terms Export - ' . wp_date("Y F d H:i");
+                    $friendly_name = 'Taxonomy Terms Export - ' . date_i18n("Y F d H:i");
                     return $friendly_name;
                 }
             } else {
                 $is_rapid_add_on_export = PMXE_Helper::is_rapid_export_addon($post_types);
                 if($is_rapid_add_on_export) {
-                    return 'Gravity Forms Entries Export - ' . wp_date("Y F d H:i");
+                    return 'Gravity Forms Entries Export - ' . date_i18n("Y F d H:i");
                 }
 
                 $post_type_details = get_post_type_object(array_shift($post_types));
-                $friendly_name = $post_type_details->labels->name . ' Export - ' . wp_date("Y F d H:i");
+                $friendly_name = $post_type_details->labels->name . ' Export - ' . date_i18n("Y F d H:i");
                 return $friendly_name;
             }
         } else {
-            $friendly_name = 'WP_Query Export - ' . wp_date("Y F d H:i");
+            $friendly_name = 'WP_Query Export - ' . date_i18n("Y F d H:i");
             return $friendly_name;
         }
     }

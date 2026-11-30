@@ -20,6 +20,26 @@ function pmxe_prepend($string, $orig_filename) {
 	rename($temp_filename, $orig_filename);
 }
 
+function pmxe_after_export_csv_delimiter($export) {
+	$delimiter = empty($export->options['delimiter']) ? ',' : $export->options['delimiter'];
+
+	return '\t' === $delimiter ? "\t" : $delimiter;
+}
+
+/**
+ * Returns the raw bytes of the next CSV record, so rewrites copy records exactly as the writer produced them.
+ */
+function pmxe_after_export_next_csv_record($handle, $delimiter) {
+	$start = ftell($handle);
+	if (false === fgetcsv($handle, 0, $delimiter, '"', \Wpae\Csv\CsvWriter::escapeFor())) {
+		return false;
+	}
+	$end = ftell($handle);
+	fseek($handle, $start);
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
+	return fread($handle, $end - $start);
+}
+
 function pmxe_pmxe_after_export($export_id, $export)
 {
 	if ( ! empty(PMXE_Plugin::$session) and PMXE_Plugin::$session->has_session() )
@@ -67,6 +87,8 @@ function pmxe_pmxe_after_export($export_id, $export)
         }
 
 		$removeHeaders = false;
+		$headerRowRemoved = false;
+		$delimiter = pmxe_after_export_csv_delimiter($export);
 
 		$removeHeaders = apply_filters('wp_all_export_remove_csv_headers', $removeHeaders, $export->id);
 
@@ -80,31 +102,21 @@ function pmxe_pmxe_after_export($export_id, $export)
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
             $out = fopen($filepath, 'w');
 
-            $headers = fgetcsv($in, 0, XmlExportEngine::$exportOptions['delimiter'], '"', '\\');
-
             if (is_resource($in)) {
-                $lineNumber = 0;
-                while ( ! feof($in) ) {
-                    $data = fgetcsv($in, 0, XmlExportEngine::$exportOptions['delimiter'], '"', '\\');
-                    if ( empty($data) ) continue;
-                    $data_assoc = array_combine($headers, array_values($data));
-                    $line = array();
-                    foreach ($headers as $header) {
-                        $line[$header] = ( isset($data_assoc[$header]) ) ? $data_assoc[$header] : '';
-                    }
-                    if ( ! $lineNumber && XmlExportEngine::$exportOptions['include_bom']){
-                        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
-                        fwrite($out, chr(0xEF).chr(0xBB).chr(0xBF));
-                        fputcsv($out, $line, XmlExportEngine::$exportOptions['delimiter'], '"', '\\');
-                    }
-                    else{
-                        fputcsv($out, $line, XmlExportEngine::$exportOptions['delimiter'], '"', '\\');
-                    }
-                    apply_filters('wp_all_export_after_csv_line', $out, XmlExportEngine::$exportID);
-                    $lineNumber++;
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
+                if (fread($in, 3) !== chr(0xEF).chr(0xBB).chr(0xBF)) {
+                    rewind($in);
                 }
+                // The header record may span lines, so let the CSV parser find where it ends and copy the rest untouched.
+                fgetcsv($in, 0, $delimiter, '"', \Wpae\Csv\CsvWriter::escapeFor());
+                if ( ! empty($export->options['include_bom']) && ftell($in) < filesize($tmp_file)) {
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
+                    fwrite($out, chr(0xEF).chr(0xBB).chr(0xBF));
+                }
+                stream_copy_to_stream($in, $out);
                 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
                 fclose($in);
+                $headerRowRemoved = true;
             }
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
             fclose($out);
@@ -131,38 +143,10 @@ function pmxe_pmxe_after_export($export_id, $export)
 				{
 					case 'xml':
 
-                        require_once PMXE_ROOT_DIR . '/classes/XMLWriter.php';
-
-					    switch ( $export->options['xml_template_type'])
-                        {
-                            case 'XmlGoogleMerchants':
-                            case 'custom':
-                                // Determine XML root element
-                                $main_xml_tag   = false;
-                                preg_match_all("%<[\w]+[\s|>]{1}%", $export->options['custom_xml_template_header'], $matches);
-                                if ( ! empty($matches[0]) ){
-                                  $main_xml_tag = preg_replace("%[\s|<|>]%","",array_shift($matches[0]));
-                                }
-                                // Determine XML recond element
-                                $record_xml_tag = false;
-                                preg_match_all("%<[\w]+[\s|>]{1}%", $export->options['custom_xml_template_loop'], $matches);
-                                if ( ! empty($matches[0]) ){
-                                  $record_xml_tag = preg_replace("%[\s|<|>]%","",array_shift($matches[0]));
-                                }
-
-                                $xml_header = PMXE_XMLWriter::preprocess_xml($export->options['custom_xml_template_header']);
-                                $xml_footer = PMXE_XMLWriter::preprocess_xml($export->options['custom_xml_template_footer']);
-
-                            break;
-
-                            default:
-                                $main_xml_tag = apply_filters('wp_all_export_main_xml_tag', $export->options['main_xml_tag'], $export->id);
-                                $record_xml_tag = apply_filters('wp_all_export_record_xml_tag', $export->options['record_xml_tag'], $export->id);
-                                $xml_header = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" . "\n" . "<".$main_xml_tag.">";
-                                $xml_footer = "</".$main_xml_tag.">";
-                            break;
-
-                        }
+                        $main_xml_tag = apply_filters('wp_all_export_main_xml_tag', $export->options['main_xml_tag'], $export->id);
+                        $record_xml_tag = apply_filters('wp_all_export_record_xml_tag', $export->options['record_xml_tag'], $export->id);
+                        $xml_header = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" . "\n" . "<".$main_xml_tag.">";
+                        $xml_footer = "</".$main_xml_tag.">";
 
 
 						$records_count = 0;
@@ -171,37 +155,29 @@ function pmxe_pmxe_after_export($export_id, $export)
 
 						$feed = $xml_header;
 
-						if($export->options['xml_template_type'] == 'custom'){
-							$outputFileTemplate = str_replace(basename($filepath), str_replace('.xml', '', basename($filepath)) . '-{FILE_COUNT_PLACEHOLDER}.xml', $filepath);
-							$exportOptions['split_files_list'] = wp_all_export_break_into_files($record_xml_tag, -1, $splitSize, file_get_contents($filepath), null, $outputFileTemplate);
+						$file = new PMXE_Chunk($filepath, array('element' => $record_xml_tag, 'encoding' => 'UTF-8'));
+						// loop through the file until all lines are read
+						while ($xml = $file->read()) {
 
-							// Remove first file which just contains the empty data tag
-							wp_delete_file($exportOptions['split_files_list'][0]);
-							array_shift($exportOptions['split_files_list']);
-						}
-					 	else {
-							$file = new PMXE_Chunk($filepath, array('element' => $record_xml_tag, 'encoding' => 'UTF-8'));
-							// loop through the file until all lines are read
-							while ($xml = $file->read()) {
+							if ( ! empty($xml) )
+							{
+								$records_count++;
+								$chunk_records_count++;
+								$feed .= $xml;
+							}
 
-								if ( ! empty($xml) )
-								{
-									$records_count++;
-									$chunk_records_count++;
-									$feed .= $xml;
-								}
-
-								if ( $chunk_records_count == $splitSize or $records_count == $export->exported ){
-									$feed .= "\n".$xml_footer;
-									$outputFile = str_replace(basename($filepath), str_replace('.xml', '', basename($filepath)) . '-' . $fileCount++ . '.xml', $filepath);
-									file_put_contents($outputFile, $feed);
-									if ( ! in_array($outputFile, $exportOptions['split_files_list']))
-										$exportOptions['split_files_list'][] = $outputFile;
-									$chunk_records_count = 0;
-									$feed = $xml_header;
-								}
+							if ( $chunk_records_count == $splitSize or $records_count == $export->exported ){
+								$feed .= "\n".$xml_footer;
+								$outputFile = str_replace(basename($filepath), str_replace('.xml', '', basename($filepath)) . '-' . $fileCount++ . '.xml', $filepath);
+								file_put_contents($outputFile, $feed);
+								if ( ! in_array($outputFile, $exportOptions['split_files_list']))
+									$exportOptions['split_files_list'][] = $outputFile;
+								$chunk_records_count = 0;
+								$feed = $xml_header;
 							}
 						}
+					
+
 
 						break;
 					case 'csv':
@@ -210,10 +186,10 @@ function pmxe_pmxe_after_export($export_id, $export)
 
 						$rowCount  = 0;
 						$fileCount = 1;
-						$headers = fgetcsv($in, 0, ',', '"', '\\');
+						$headers = $headerRowRemoved ? false : pmxe_after_export_next_csv_record($in, $delimiter);
 						while (!feof($in)) {
-						    $data = fgetcsv($in, 0, ',', '"', '\\');
-						    if (empty($data)) continue;
+						    $data = pmxe_after_export_next_csv_record($in, $delimiter);
+						    if (false === $data) continue;
 						    if (($rowCount % $splitSize) == 0) {
 						        if ($rowCount > 0) {
 						            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
@@ -226,12 +202,12 @@ function pmxe_pmxe_after_export($export_id, $export)
 						        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
 						        $out = fopen($outputFile, 'w');
 						    }
-						    if ($data){
-						    	if (($rowCount % $splitSize) == 0) {
-						    		fputcsv($out, $headers, ',', '"', '\\');
-						    	}
-						        fputcsv($out, $data, ',', '"', '\\');
+						    if ($headers && ($rowCount % $splitSize) == 0) {
+						        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
+						        fwrite($out, $headers);
 						    }
+						    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
+						    fwrite($out, $data);
 						    $rowCount++;
 						}
 						// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output

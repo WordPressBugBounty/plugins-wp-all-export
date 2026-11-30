@@ -1,6 +1,7 @@
 <?php
 
 // phpcs:ignoreFile WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- legitimate plugin prefixes (pmxe/PMXE/wpae/Wpae/wp_all_export/wpallexport/XmlExport/CdataStrategy/VariableProductTitle/Soflyy/GF_Export); Plugin Check does not honor phpcs.xml prefix declaration
+defined( 'ABSPATH' ) || exit;
 final class PMXE_Wpallimport
 {
 	/**
@@ -120,7 +121,6 @@ final class PMXE_Wpallimport
         }
 
 		// Do not create an import template for WooCommerce Refunds
-		if ( $export->options['export_to'] == 'xml' && in_array($export->options['xml_template_type'], array('custom', 'XmlGoogleMerchants')) )  return false;
 
 		// Generate template for WP All Import	
 		if ($exportOptions['is_generate_templates'])
@@ -304,10 +304,6 @@ final class PMXE_Wpallimport
 				self::$templateOptions['is_update_url'] = 0;
 			}
 
-			if (XmlExportEngine::$is_taxonomy_export){
-          self::$templateOptions['taxonomy_type'] = $exportOptions['taxonomy_to_export'];
-      }
-
 			self::prepare_import_template( $exportOptions );
 
       if ( in_array('product', $exportOptions['cpt']) )
@@ -330,6 +326,9 @@ final class PMXE_Wpallimport
 			if ( 'csv' == $exportOptions['export_to'] ) 
 			{						
 				$tpl_options['delimiter'] = $exportOptions['delimiter'];
+				if ( empty($exportOptions['export_to_sheet']) || 'csv' == $exportOptions['export_to_sheet'] ) {
+					$tpl_options['csv_escape'] = \Wpae\Csv\CsvWriter::markerFor($exportOptions);
+				}
 				$tpl_options['root_element'] = 'node';
 			}
 			else
@@ -422,7 +421,13 @@ final class PMXE_Wpallimport
 
 					$target = $is_secure_import ? $wp_uploads['basedir'] . DIRECTORY_SEPARATOR . PMXE_Plugin::UPLOADS_DIRECTORY . DIRECTORY_SEPARATOR . $security_folder : $wp_uploads['path'];						
 
-					$csv = new PMXI_CsvParser( array( 'filename' => $xmlPath, 'targetDir' => $target ) );		
+					$parser_options = array( 'filename' => $xmlPath, 'targetDir' => $target );
+					if ( empty($exportOptions['export_to_sheet']) || 'csv' == $exportOptions['export_to_sheet'] ) {
+						$options['csv_escape'] = \Wpae\Csv\CsvWriter::markerFor($exportOptions);
+						$parser_options['escape'] = \Wpae\Csv\CsvWriter::escapeFor($exportOptions);
+					}
+
+					$csv = new PMXI_CsvParser( $parser_options );
 
 					if ( ! in_array($xmlPath, $exportOptions['attachment_list']) )
 					{
@@ -570,9 +575,7 @@ final class PMXE_Wpallimport
                         XmlExportUser::prepare_import_template($options, self::$templateOptions, $element_name, $ID);
                     }
 
-                    XmlExportTaxonomy::prepare_import_template( $options, self::$templateOptions, $element_name, $ID);
-
-					if($addons->isWooCommerceAddonActive() || $addons->isWooCommerceOrderAddonActive()) {
+					if(XmlExportEngine::$woo_order_export && ($addons->isWooCommerceAddonActive() || $addons->isWooCommerceOrderAddonActive())) {
 						XmlExportWooCommerceOrder::prepare_import_template( $options, self::$templateOptions, $element_name, $ID);
 					}
 

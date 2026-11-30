@@ -1,6 +1,7 @@
 <?php
 
 // phpcs:ignoreFile WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- legitimate plugin prefixes (pmxe/PMXE/wpae/Wpae/wp_all_export/wpallexport/XmlExport/CdataStrategy/VariableProductTitle/Soflyy/GF_Export); Plugin Check does not honor phpcs.xml prefix declaration
+defined( 'ABSPATH' ) || exit;
 if (!class_exists('XmlExportCustomRecord')) {
     final class XmlExportCustomRecord {
 
@@ -62,21 +63,20 @@ if (!class_exists('XmlExportCustomRecord')) {
             if (
                 !empty($xmlWriter) &&
                 isset($exportOptions['export_to']) &&
-                $exportOptions['export_to'] == 'xml' &&
-                !in_array($exportOptions['xml_template_type'], array('custom', 'XmlGoogleMerchants')))
+                $exportOptions['export_to'] == 'xml')
             {
                 $is_xml_export = true;
             }
 
             foreach ($exportOptions['ids'] as $ID => $value) {
-                $fieldName = apply_filters('wp_all_export_field_name', wp_all_export_parse_field_name($exportOptions['cc_name'][$ID]), $ID);
+                $fieldName = apply_filters('wp_all_export_field_name', wp_all_export_parse_field_name($exportOptions['cc_name'][$ID], wp_all_export_field_name_data_names($exportOptions, $ID)), $ID);
                 $fieldValue = $exportOptions['cc_value'][$ID];
                 $fieldLabel = $exportOptions['cc_label'][$ID];
                 $fieldSql = $exportOptions['cc_sql'][$ID];
                 $fieldPhp = $exportOptions['cc_php'][$ID];
                 $fieldCode = $exportOptions['cc_code'][$ID];
                 $fieldType = $exportOptions['cc_type'][$ID];
-                $fieldOptions = isset($exportOptions['cc_options']) ? $exportOptions['cc_options'][$ID] : [];
+                $fieldOptions = isset($exportOptions['cc_options'][$ID]) ? $exportOptions['cc_options'][$ID] : [];
                 $fieldSettings = empty($exportOptions['cc_settings'][$ID]) ? $fieldOptions : $exportOptions['cc_settings'][$ID];
 
                 if (empty($fieldName) or empty($fieldType) or !is_numeric($ID)) continue;

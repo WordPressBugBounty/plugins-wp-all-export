@@ -67,17 +67,6 @@ function pmxe_wp_loaded() {
 					$uploads  = wp_upload_dir();
 					$fileurl = $uploads['baseurl'] . str_replace($uploads['basedir'], '', str_replace(basename($filepath), rawurlencode(basename($filepath)), $filepath));
 
-					if($export['options']['export_to'] == XmlExportEngine::EXPORT_TYPE_XML && $export['options']['xml_template_type'] == XmlExportEngine::EXPORT_TYPE_GOOLE_MERCHANTS) {
-
-						// If we are doing a google merchants export, send the file as a download.
-						header("Content-type: text/plain");
-						header("Content-Disposition: attachment; filename=".basename($filepath));
-						// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
-						readfile($filepath);
-
-						die;
-					}
-
                     if(apply_filters('wp_all_export_no_cache', false)) {
 
                         // If we are doing a google merchants export, send the file as a download.

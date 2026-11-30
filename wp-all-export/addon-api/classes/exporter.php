@@ -12,17 +12,15 @@ class PMXE_Addon_Exporter {
         $this->addon = $addon;
     }
 
+    // Always false: free has no custom XML feed.
     public static function isCustomXmlExport() {
-        $options = \XmlExportEngine::$exportOptions;
-
-        return $options['export_to'] == 'xml' && in_array( $options['xml_template_type'], [ 'custom' ] );
+        return false;
     }
 
     public static function isXmlExport( $xmlWriter ) {
         $options = \XmlExportEngine::$exportOptions;
 
-        return ! empty( $xmlWriter ) && $options['export_to'] == 'xml' &&
-               ! in_array( $options['xml_template_type'], [ 'custom', 'XmlGoogleMerchants' ] );
+        return ! empty( $xmlWriter ) && $options['export_to'] == 'xml';
     }
 
     public function getFieldSettings( $exportOptions, $id ) {

@@ -2,7 +2,7 @@
 Contributors: soflyy, wpallimport
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -169,7 +169,7 @@ You can export every type of data, including posts, pages, categories, tags, use
 
 = Can I export WordPress data in different languages? =
 
-Yes. You can export text in more than 40 languages when using the [WordPress Multilingual Plugin (WPML)](https://wordpress.org/plugins/woocommerce-multilingual/).
+Yes. You can export text in every language your site uses when using [WPML](https://wpml.org/).
 
 = How do I schedule WordPress exports? =
 
@@ -200,6 +200,37 @@ Yes. Our plugin automatically detects all custom fields, categories, and tags cr
 If you are using the free version of the plugin, you can obtain support through the WordPress.org community forums. If you have purchased the premium version, you can email us directly and we will respond as quickly as we can, typically in less than one business day.
 
 == Changelog ==
+
+= 1.7.0 =
+* security improvement: the split files download is no longer left in a public folder after it is sent
+* security improvement: exported data and custom field names can no longer be run as PHP code
+* security improvement: Automatic Scheduling license checks now verify the license server's certificate
+* security improvement: Automatic Scheduling now always connects over HTTPS
+* new feature: CSV Format setting for CSV exports, Standard (RFC 4180) or Backslash-escaped for older WP All Import
+* improvement: new CSV exports use standard CSV, so values with backslashes open correctly in Excel and Google Sheets; existing exports keep their current format
+* improvement: export bundles tell WP All Import which CSV format the file uses
+* improvement: compatibility with the new WooCommerce Export Add-On Pro
+* bug fix: CSV exports switched to the standard CSV writer by custom code are now valid RFC 4180
+* bug fix: CSV exports with "Include header row" turned off no longer lose rows or columns, or stop partway through
+* bug fix: splitting a large CSV export into files now works with a semicolon, tab or other non-comma delimiter
+* bug fix: split CSV export files no longer repeat the first row as a header when "Include header row" is turned off
+* bug fix: a custom "product" post type on a site without WooCommerce is no longer shown with the WooCommerce icon at the top of the post type list
+* bug fix: exports no longer leave WPML switched to the export's language after they finish
+* bug fix: Gravity Forms entries exported to CSV keep their original characters and line breaks instead of being HTML-escaped and flattened, so these CSV files now hold the raw values
+* bug fix: SQL fields with a PHP function no longer stop the export when a value is empty or contains quotes, and keep backslashes in values as stored
+* bug fix: order exports on stores using HPOS no longer leave custom field columns such as Payment Method and Transaction ID empty
+* bug fix: order exports on stores using HPOS no longer fill empty standard order fields with outdated values left in post meta after migrating
+* bug fix: resolve various PHP notices
+* bug fix: an export that needs WP All Export Pro now says so in the error box, instead of telling you that your server terminated the export
+* bug fix: scheduled WooCommerce order exports no longer fail with a fatal error
+* bug fix: scheduled Gravity Forms entry exports now include the entries instead of only the header row
+* bug fix: saving a schedule now says why it failed when Automatic Scheduling cannot be contacted, instead of a critical error or a save that only looked successful
+* bug fix: saving a schedule now corrects a secret key that Automatic Scheduling had out of step, so scheduled exports failing with the old key recover
+* bug fix: Chrome no longer fills your WordPress username into the scheduling time field, which made saving the export fail with "Invalid times provided"
+* bug fix: saving an export set to Do Not Schedule no longer fails because of an invalid scheduling time
+* bug fix: add-on time fields export the stored time instead of shifting it by the site timezone
+* bug fix: new exports no longer fail on WordPress 5.0 to 5.2
+* maintenance: removed code for WP All Export Pro features from the free plugin
 
 = 1.6.0 =
 * improvement: UI updates

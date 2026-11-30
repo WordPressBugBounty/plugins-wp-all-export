@@ -133,9 +133,6 @@ abstract class PMXE_Controller {
 			
 			if ( ! $export->getById($id)->isEmpty())
 			{
-				if($export->options['export_to'] != XmlExportEngine::EXPORT_TYPE_GOOLE_MERCHANTS && isset($_GET['google_feed'])) {
-					die('Unauthorized');
-				}
 				if ( ! $is_secure_import)
 				{
 					$filepath = get_attached_file($export->attch_id);					
@@ -150,29 +147,11 @@ abstract class PMXE_Controller {
 					{
 						case XmlExportEngine::EXPORT_TYPE_XML:
 
-							if($export['options']['xml_template_type'] == XmlExportEngine::EXPORT_TYPE_GOOLE_MERCHANTS) {
-								PMXE_download::txt($filepath);
-							} else {
-								PMXE_download::xml($filepath);
-							}
+							PMXE_download::xml($filepath);
 
 							break;
 						case XmlExportEngine::EXPORT_TYPE_CSV:
-							if (empty($export->options['export_to_sheet']) or $export->options['export_to_sheet'] == 'csv')
-							{
-								PMXE_download::csv($filepath);		
-							}							
-							else 
-							{
-                                switch ($export->options['export_to_sheet']){
-                                    case 'xls':
-                                        PMXE_download::xls($filepath);
-                                        break;
-                                    case 'xlsx':
-                                        PMXE_download::xlsx($filepath);
-                                        break;
-                                }
-							}							
+							PMXE_download::csv($filepath);
 							break;
 
 						default:

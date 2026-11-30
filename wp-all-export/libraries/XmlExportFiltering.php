@@ -3,65 +3,10 @@
 // phpcs:ignoreFile WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound,WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- legitimate plugin prefixes (pmxe/PMXE/wpae/Wpae/wp_all_export/wpallexport/XmlExport/CdataStrategy/VariableProductTitle/Soflyy/GF_Export); Plugin Check does not honor phpcs.xml prefix declaration
 defined( 'ABSPATH' ) || exit;
 
-
-use Wpae\App\Service\VariationOptions\VariationOptionsFactory;
-
 if ( ! class_exists('XmlExportFiltering') )
 {
 	class XmlExportFiltering
 	{
-		private $queryWhere = "";
-		private $queryJoin = array();
-		private $userWhere = "";
-		private $userJoin = array();
-		private $options;		
-		private $tax_query = false;
-		private $meta_query = false;		
-
-		public function __construct($args = array())
-		{
-			$this->options = $args;						
-
-			add_filter('wp_all_export_single_filter_rule', array(&$this, 'parse_rule_value'), 10, 1);
-		}
-
-		public function parseQuery()
-		{
-			// do not apply filters for child exports
-			if ( ! empty(XmlExportEngine::$exportRecord->parent_id) )
-			{
-				$this->queryWhere = XmlExportEngine::$exportRecord->options['whereclause'];
-				$this->queryJoin  = XmlExportEngine::$exportRecord->options['joinclause'];
-				return;
-			}
-
-			global $wpdb;
-
-			// disable exports for orphaned variations entirely
-			if ( ! XmlExportEngine::$is_comment_export and ! XmlExportEngine::$is_user_export and ! empty(XmlExportEngine::$post_types) and @in_array("product", XmlExportEngine::$post_types) and class_exists('WooCommerce'))
-			{					
-				$tmp_queryWhere = $this->queryWhere;
-				$tmp_queryJoin  = $this->queryJoin;							
-				
-				$this->queryJoin = array();
-
-				$this->queryWhere = " $wpdb->posts.post_type = 'product' AND (($wpdb->posts.post_status <> 'trash' AND $wpdb->posts.post_status <> 'auto-draft'))";												
-
-				$where = $this->queryWhere;
-				$join  = implode( ' ', array_unique( $this->queryJoin ) );
-
-				$this->queryWhere = $tmp_queryWhere;
-				$this->queryJoin  = $tmp_queryJoin;
-
-				$vatiationOptionsFactory = new VariationOptionsFactory();
-				$variationOptions = $vatiationOptionsFactory->createVariationOptions(PMXE_EDITION);
-
-				$this->queryWhere .= $variationOptions->getQueryWhere($wpdb, $where, $join, false);
-
-			}
-
-		}
-
 		public static function render_filtering_block( $engine, $isWizard, $post, $is_on_template_screen = false )
 		{
 			?>
@@ -85,27 +30,5 @@ if ( ! class_exists('XmlExportFiltering') )
 			</div>	
 			<?php
 		}
-
-		/**
-	     * __get function.
-	     *
-	     * @access public
-	     * @param mixed $key
-	     * @return mixed
-	     */
-	    public function __get( $key ) {
-	        return $this->get( $key );
-	    }	
-
-	    /**
-	     * Get a session variable
-	     *
-	     * @param string $key
-	     * @param  mixed $default used if the session variable isn't set
-	     * @return mixed value of session variable
-	     */
-	    public function get( $key, $default = null ) {        
-	        return isset( $this->{$key} ) ? $this->{$key} : $default;
-	    }
 	}
 }

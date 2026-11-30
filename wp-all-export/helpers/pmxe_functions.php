@@ -47,6 +47,16 @@ defined( 'ABSPATH' ) || exit;
 		}
 	}
 
+	if ( ! function_exists( 'wp_all_export_remove_legacy_split_bundles' ) ) {
+		function wp_all_export_remove_legacy_split_bundles() {
+			$uploads = wp_upload_dir();
+			$pattern = $uploads['basedir'] . DIRECTORY_SEPARATOR . WP_ALL_EXPORT_TEMP_DIRECTORY . DIRECTORY_SEPARATOR . '*' . DIRECTORY_SEPARATOR . 'split_files';
+			foreach ( glob( $pattern, GLOB_ONLYDIR ) ?: array() as $split_dir ) {
+				wp_all_export_rrmdir( dirname( $split_dir ) );
+			}
+		}
+	}
+
 	if ( ! function_exists('pmxe_getExtension')){
 		function pmxe_getExtension($str) 
 	    {	    	
@@ -163,13 +173,8 @@ defined( 'ABSPATH' ) || exit;
             else
             {
 
-                if ( in_array(XmlExportEngine::$exportOptions['xml_template_type'], array('custom', 'XmlGoogleMerchants')) ){
-                    // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- exported date string must reflect WordPress site timezone, matching how dates were displayed pre-export
-                    $post_date = date("Y-m-d H:i:s", $timestamp);
-                } else {
-                    // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- exported date string must reflect WordPress site timezone, matching how dates were displayed pre-export
-                    $post_date = date("Y-m-d", $timestamp);
-                }
+                // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- exported date string must reflect WordPress site timezone, matching how dates were displayed pre-export
+                $post_date = date("Y-m-d", $timestamp);
             }
             return $post_date;
         }

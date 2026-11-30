@@ -1,5 +1,6 @@
 <?php
 // phpcs:ignoreFile WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- variables in template files inherited from controller render() scope
+defined( 'ABSPATH' ) || exit;
 /**
  * List of plugin options, contains only default values, actual values are stored in database
  * and can be changed by corresponding WordPress function calls

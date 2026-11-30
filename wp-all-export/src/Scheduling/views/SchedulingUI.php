@@ -99,10 +99,10 @@ $schedulingExportOptions = $export->options;
 						<?php if (isset($post['scheduling_times']) && is_array($post['scheduling_times'])) {
 							foreach ($post['scheduling_times'] as $time) { ?>
 								<?php if ($time) { ?>
-                                    <input class="timepicker" type="text" name="scheduling_times[]" value="<?php echo esc_attr($time); ?>"/>
+                                    <input class="timepicker" type="text" autocomplete="off" name="scheduling_times[]" value="<?php echo esc_attr($time); ?>"/>
 								<?php } ?>
 							<?php } ?>
-                            <input class="timepicker" type="text" name="scheduling_times[]"/>
+                            <input class="timepicker" type="text" autocomplete="off" name="scheduling_times[]"/>
 						<?php } ?>
                     </div>
                     <div style="clear: both;"></div>

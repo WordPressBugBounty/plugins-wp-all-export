@@ -65,7 +65,7 @@ defined( 'ABSPATH' ) || exit;
                                                 <span class="loader" style="position: absolute;left: 55px;bottom: 54px;display:none;"></span>
                                             </span>
                                             <span class="activate-license-entry-group">
-                                                <input type="password" id="add-subscription-field"
+                                                <input type="password" id="add-subscription-field" autocomplete="new-password"
                                                        placeholder="<?php esc_attr_e('Enter your license', 'wp-all-export'); ?>"/>
                                                 <span id="find-subscription-link"><a
                                                             href="http://www.wpallimport.com/portal/automatic-scheduling/"

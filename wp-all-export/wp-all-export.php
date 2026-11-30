@@ -9,7 +9,7 @@ Plugin URI: http://www.wpallimport.com/upgrade-to-wp-all-export-pro/?utm_source=
 Description: Export any post type to a CSV or XML file. Edit the exported data, and then re-import it later using WP All Import.
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Version: 1.6.0
+Version: 1.7.0
 Author: Soflyy
 */
 
@@ -67,7 +67,7 @@ else {
 	 */
 	define('PMXE_PREFIX', 'pmxe_');
 
-	define('PMXE_VERSION', '1.6.0');
+	define('PMXE_VERSION', '1.7.0');
 
     /**
      * Tells the addon-installer SDK that this core fires pmxe_scheduled_request_authenticated
@@ -763,8 +763,7 @@ else {
 		 */
 		public function activation() {
 			// uncaught exception doesn't prevent plugin from being activated, therefore replace it with fatal error so it does
-            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error,WordPress.Security.EscapeOutput.OutputNotEscaped -- intentional runtime warning routed to PHP error log, not HTML output
-            set_exception_handler(function($e) {trigger_error($e->getMessage(), E_USER_ERROR); });
+            set_exception_handler(function($e){throw $e;});
 
 			// create plugin options
 			$option_name = get_class($this) . '_Options';
@@ -832,6 +831,8 @@ else {
 
 			if ( $installed_ver == PMXE_VERSION ) return true;
 
+			wp_all_export_remove_legacy_split_bundles();
+
             // Declare variable to avoid nuisance notices when charset and collate aren't set.
             $charset_collate = '';
 
@@ -859,14 +860,10 @@ else {
 				PRIMARY KEY  (id)
 			) $charset_collate;");
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- SHOW TABLES LIKE with identifier built from $wpdb->prefix
-			$googleCatsTableExists = $wpdb->query("SHOW TABLES LIKE '{$table_prefix}google_cats'");
-			if(!$googleCatsTableExists) {
-				require_once self::ROOT_DIR . '/schema.php';
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,PluginCheck.Security.DirectDB.UnescapedDBParameter -- CREATE TABLE DDL from bundled schema.php; identifiers cannot be parameterized
-				$wpdb->query($googleCatsQueryCreate);
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- bulk INSERT seed data from bundled schema.php; static plugin-shipped content
-				$wpdb->query($googleCatsQueryData);
+			// Pro only recreates this table on its own version change, so leave it for sites where Pro has run.
+			if ( ! get_option('wp_all_export_pro_db_version') ) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,PluginCheck.Security.DirectDB.UnescapedDBParameter -- DDL with identifier built from $wpdb->prefix
+				$wpdb->query("DROP TABLE IF EXISTS {$table_prefix}google_cats");
 			}
 
 			$table = $this->getTablePrefix() . 'exports';

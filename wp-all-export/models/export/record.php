@@ -24,6 +24,18 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 	 * @chainable
 	 */
 	public function execute($logger = NULL, $cron = false) {
+		$wpml_switched = false;
+
+		try {
+			$result = $this->run($logger, $cron, $wpml_switched);
+		} finally {
+			\Wpae\WordPress\WpmlLanguage::restore($wpml_switched);
+		}
+
+		return $result;
+	}
+
+	private function run($logger, $cron, &$wpml_switched) {
 
 		$this->fix_template_options();
 
@@ -41,9 +53,7 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 		XmlExportEngine::$exportRecord 		 = $this;
         XmlExportEngine::$post_types         = $this->options['cpt'];
 
-        if ( class_exists('SitePress') && ! empty(XmlExportEngine::$exportOptions['wpml_lang'])){
-          do_action( 'wpml_switch_language', XmlExportEngine::$exportOptions['wpml_lang'] );
-        }
+        $wpml_switched = \Wpae\WordPress\WpmlLanguage::switchTo( XmlExportEngine::$exportOptions['wpml_lang'] );
 
         if (empty(XmlExportEngine::$exportOptions['export_variations'])){
             XmlExportEngine::$exportOptions['export_variations'] = XmlExportEngine::VARIABLE_PRODUCTS_EXPORT_PARENT_AND_VARIATION;
@@ -80,15 +90,12 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 			{
 				add_action('pre_user_query', 'wp_all_export_pre_user_query', 10, 1);
 				// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- intentional: evaluates saved WP_User_Query argument string
-				$exportQuery = eval('return new WP_User_Query(array(' . $this->options['wp_query'] . ', \'offset\' => ' . $this->exported . ', \'number\' => ' . $this->options['records_per_iteration'] . '));');			
+				$exportQuery = eval('return new WP_User_Query(array(' . $this->options['wp_query'] . ', \'offset\' => ' . (int) $this->exported . ', \'number\' => ' . (int) $this->options['records_per_iteration'] . '));');			
 				remove_action('pre_user_query', 'wp_all_export_pre_user_query');
 			}
 			elseif (XmlExportEngine::$is_comment_export)
-			{				
-				add_action('comments_clauses', 'wp_all_export_comments_clauses', 10, 1);
-				// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- intentional: evaluates saved WP_Comment_Query argument string
-				$exportQuery = eval('return new WP_Comment_Query(array(' . $this->options['wp_query'] . ', \'offset\' => ' . $this->exported . ', \'number\' => ' . $this->options['records_per_iteration'] . '));');			
-				remove_action('comments_clauses', 'wp_all_export_comments_clauses');
+			{
+				wp_all_export_refuse_pro_export();
 			}
 			else
 			{		
@@ -99,7 +106,7 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 				add_filter('posts_where', 'wp_all_export_posts_where', 10, 1);
 				add_filter('posts_join', 'wp_all_export_posts_join', 10, 1);
 				// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- intentional: executes saved WP_Query argument string
-				$exportQuery = eval('return new WP_Query(array(' . $this->options['wp_query'] . ', \'offset\' => ' . $this->exported . ', \'posts_per_page\' => ' . $this->options['records_per_iteration'] . '));');			
+				$exportQuery = eval('return new WP_Query(array(' . $this->options['wp_query'] . ', \'offset\' => ' . (int) $this->exported . ', \'posts_per_page\' => ' . (int) $this->options['records_per_iteration'] . '));');			
 				remove_filter('posts_join', 'wp_all_export_posts_join');			
 				remove_filter('posts_where', 'wp_all_export_posts_where');		
 			}			
@@ -121,36 +128,32 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 				$exportQuery = new WP_User_Query( array( 'orderby' => 'ID', 'order' => 'ASC', 'number' => $this->options['records_per_iteration'], 'offset' => $this->exported));
 				remove_action('pre_user_query', 'wp_all_export_pre_user_query');
 			}
-			elseif ( in_array('comments', $this->options['cpt']))
-			{				
-				add_action('comments_clauses', 'wp_all_export_comments_clauses', 10, 1);
-				global $wp_version;
-					
-				if ( version_compare($wp_version, '4.2.0', '>=') ) 
-				{
-					$exportQuery = new WP_Comment_Query( array( 'orderby' => 'comment_ID', 'order' => 'ASC', 'number' => $this->options['records_per_iteration'], 'offset' => $this->exported));
-				}
-				else
-				{
-					$exportQuery = get_comments( array( 'orderby' => 'comment_ID', 'order' => 'ASC', 'number' => $this->options['records_per_iteration'], 'offset' => $this->exported));
-				}
-				remove_action('comments_clauses', 'wp_all_export_comments_clauses');
+			elseif ( in_array('taxonomies', $this->options['cpt']) or in_array('comments', $this->options['cpt']))
+			{
+				wp_all_export_refuse_pro_export();
 			}
-            elseif ( in_array('taxonomies', $this->options['cpt']))
-            {
-                add_filter('terms_clauses', 'wp_all_export_terms_clauses', 10, 3);
-                $exportQuery = new WP_Term_Query( array( 'taxonomy' => $this->options['taxonomy_to_export'], 'orderby' => 'term_id', 'order' => 'ASC', 'number' => $this->options['records_per_iteration'], 'offset' => $this->exported, 'hide_empty' => false));
-                $postCount  = count($exportQuery->get_terms());
-                remove_filter('terms_clauses', 'wp_all_export_terms_clauses');
-            }
-			else if (in_array('shop_order', $this->options['cpt']) && $this->hposEnabled()) {
+			elseif ( strpos($this->options['cpt'][0], 'custom_') === 0 && class_exists('GF_Export_Add_On') )
+			{
+				$addon = GF_Export_Add_On::get_instance();
+				// The add-on only sets itself up on admin_init, which scheduled runs never reach.
+				if ( empty($addon->add_on) ) {
+					$addon->run();
+				}
+
+				$totalQuery  = $addon->add_on->get_query(0, 0, $filter_args);
+				$exportQuery = $addon->add_on->get_query($this->exported, $this->options['records_per_iteration'], $filter_args);
+
+				$foundPosts = count($totalQuery->results);
+				$postCount  = count($exportQuery->results);
+			}
+			else if (in_array('shop_order', $this->options['cpt']) && PMXE_Plugin::hposEnabled()) {
 				add_filter('posts_where', 'wp_all_export_numbering_where', 15, 1);
 
 				if(XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() || XMLExportEngine::get_addons_service()->isWooCommerceOrderAddonActive()) {
 					$exportQuery = new \Wpae\WordPress\OrderQuery();
 
 					$totalOrders = $exportQuery->getOrders();
-					$foundOrders = $exportQuery->getOrders($this->exported, $this->options['records_per_iteration'], $post_id);
+					$foundOrders = $exportQuery->getOrders($this->exported, $this->options['records_per_iteration']);
 
 					$foundPosts = count($totalOrders);
 					$postCount = count($foundOrders);
@@ -188,7 +191,7 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 		if ( $this->exported == 0 )
 		{
 			// create an import for this export			
-			if ( $this->options['export_to'] == 'csv' || ! empty($this->options['xml_template_type']) && ! in_array($this->options['xml_template_type'], array('custom', 'XmlGoogleMerchants')) ) PMXE_Wpallimport::create_an_import( $this );
+			if ( $this->options['export_to'] == 'csv' || ! empty($this->options['xml_template_type']) ) PMXE_Wpallimport::create_an_import( $this );
 
 			// unlink previously generated files
 			$attachment_list = $this->options['attachment_list'];
@@ -279,50 +282,7 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 		}
 
 		// [ get total founded records ]
-		if (XmlExportEngine::$is_comment_export)
-		{
-			global $wp_version;
-					
-			if ( version_compare($wp_version, '4.2.0', '>=') ) 
-			{
-				$postCount  = count($exportQuery->get_comments());
-				add_action('comments_clauses', 'wp_all_export_comments_clauses', 10, 1);
-				$result = new WP_Comment_Query( array( 'orderby' => 'comment_ID', 'order' => 'ASC', 'number' => 10, 'count' => true));
-				$foundPosts = $result->get_comments();
-				remove_action('comments_clauses', 'wp_all_export_comments_clauses');	
-			}
-			else if (in_array('shop_order', $this->options['cpt']) && $this->hposEnabled()) {
-				add_filter('posts_where', 'wp_all_export_numbering_where', 15, 1);
-
-				if(XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() || XMLExportEngine::get_addons_service()->isWooCommerceOrderAddonActive()) {
-					$exportQuery = new \Wpae\WordPress\OrderQuery();
-
-					$totalOrders = $exportQuery->getOrders();
-					$foundOrders = $exportQuery->getOrders($this->exported, $this->options['records_per_iteration'], $post_id);
-
-					$foundPosts = count($totalOrders);
-					$postCount = count($foundOrders);
-
-					remove_filter('posts_where', 'wp_all_export_numbering_where');
-
-				}
-			}
-			else
-			{
-				$postCount  = count($exportQuery);
-				add_action('comments_clauses', 'wp_all_export_comments_clauses', 10, 1);
-				$foundPosts = get_comments( array( 'orderby' => 'comment_ID', 'order' => 'ASC', 'number' => 10, 'count' => true));			
-				remove_action('comments_clauses', 'wp_all_export_comments_clauses');	
-			}
-		}
-		elseif(XmlExportEngine::$is_taxonomy_export){
-            add_filter('terms_clauses', 'wp_all_export_terms_clauses', 10, 3);
-            $result = new WP_Term_Query( array( 'taxonomy' => $this->options['taxonomy_to_export'], 'orderby' => 'term_id', 'order' => 'ASC', 'count' => true, 'hide_empty' => false));
-            $foundPosts = count($result->get_terms());
-            remove_filter('terms_clauses', 'wp_all_export_terms_clauses');
-        }
-		else
-		{
+		if ( ! isset($foundPosts) ) {
 			$foundPosts = ( ! XmlExportEngine::$is_user_export ) ? $exportQuery->found_posts : $exportQuery->get_total();
 			$postCount  = ( ! XmlExportEngine::$is_user_export ) ? $exportQuery->post_count : count($exportQuery->get_results());
 		}
@@ -335,13 +295,7 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 
             case XmlExportEngine::EXPORT_TYPE_XML:
 
-                if($this->options['xml_template_type'] == XmlExportEngine::EXPORT_TYPE_GOOLE_MERCHANTS) {
-                    $googleMerchantsServiceFactory = new \Wpae\App\Service\ExportGoogleMerchantsFactory();
-                    $googleMerchantsService = $googleMerchantsServiceFactory->createService();
-                    $googleMerchantsService->export($cron, $file_path, $this->exported);
-                } else {
-                    XmlCsvExport::export_xml( false, $cron, $file_path, $this->exported );
-                }
+                XmlCsvExport::export_xml( false, $cron, $file_path, $this->exported );
 
                 break;
 
@@ -381,23 +335,13 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 			{							
 				if ( $this->options['export_to'] == 'xml' ) 
 				{
-                    switch( XmlExportEngine::$exportOptions['xml_template_type'] ){
-                        case 'XmlGoogleMerchants':
-                        case 'custom':
+					$main_xml_tag = apply_filters('wp_all_export_main_xml_tag', $this->options['main_xml_tag'], $this->id);
 
-							break;
-                    }
+					file_put_contents($file_path, '</'.$main_xml_tag.'>', FILE_APPEND);
 
-				    if ( ! in_array(XmlExportEngine::$exportOptions['xml_template_type'], array('custom', 'XmlGoogleMerchants')) )
-					{
-						$main_xml_tag = apply_filters('wp_all_export_main_xml_tag', $this->options['main_xml_tag'], $this->id);
-					
-						file_put_contents($file_path, '</'.$main_xml_tag.'>', FILE_APPEND);
+					$xml_footer = apply_filters('wp_all_export_xml_footer', '', $this->id);
 
-						$xml_footer = apply_filters('wp_all_export_xml_footer', '', $this->id);
-
-						if ( ! empty($xml_footer) ) file_put_contents($file_path, $xml_footer, FILE_APPEND);
-					}
+					if ( ! empty($xml_footer) ) file_put_contents($file_path, $xml_footer, FILE_APPEND);
 				}
 
 				PMXE_Wpallimport::generateImportTemplate( $this, $file_path, $foundPosts );								    
@@ -712,8 +656,6 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 
     public static function is_bundle_supported( $options )
     {	
-    	// custom XML template do not support import bundle
-    	if ( $options['export_to'] == 'xml' && ! empty($options['xml_template_type']) && in_array($options['xml_template_type'], array('custom', 'XmlGoogleMerchants')) ) return false;
 
         // Export only parent product do not support import bundle
         if ( ! empty($options['cpt']) and in_array($options['cpt'][0], array('product', 'product_variation')) and class_exists('WooCommerce') and $options['export_variations'] == XmlExportEngine::VARIABLE_PRODUCTS_EXPORT_VARIATION){

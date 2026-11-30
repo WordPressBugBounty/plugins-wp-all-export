@@ -178,5 +178,5 @@ $post = $update_previous->options;
         <?php
     }
     ?>
-    <input type="hidden" value="<?php echo esc_attr($export['options']['cpt'][0]); ?>" id="export-cpt">
+    <input type="hidden" value="<?php echo esc_attr(isset($export['options']['cpt'][0]) ? $export['options']['cpt'][0] : ''); ?>" id="export-cpt">
 </div>

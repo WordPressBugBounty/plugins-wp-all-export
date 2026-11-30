@@ -121,12 +121,12 @@ if(!defined('ABSPATH')) {
                             </div>
 							<div class="input" style="margin:5px 0px;">
 								<input type="hidden" name="export_only_modified_stuff" value="0" />
-								<input type="checkbox" id="export_only_modified_stuff" name="export_only_modified_stuff" value="1" <?php echo $post['export_only_modified_stuff'] ? 'checked="checked"': '' ?> <?php if (is_array($post['cpt']) && $post['cpt'][0] === 'users') {?> disabled="disabled" <?php }?> />
+								<input type="checkbox" id="export_only_modified_stuff" name="export_only_modified_stuff" value="1" <?php echo $post['export_only_modified_stuff'] ? 'checked="checked"': '' ?> <?php if (is_array($post['cpt']) && isset($post['cpt'][0]) && $post['cpt'][0] === 'users') {?> disabled="disabled" <?php }?> />
 								<?php /* translators: %s: post type name */ ?>
 								<label for="export_only_modified_stuff" disabled="disabled"><?php printf(esc_html__('Only export %s that have been modified since last export', 'wp-all-export'), empty($post['cpt']) ? __('records', 'wp-all-export') : esc_html(wp_all_export_get_cpt_name($post['cpt'], 2, $post))); ?></label>
 
                                 <?php
-                                if(is_array($post['cpt']) && $post['cpt'][0] === 'users') {
+                                if(is_array($post['cpt']) && isset($post['cpt'][0]) && $post['cpt'][0] === 'users') {
                                     ?>
                                     <a href="#help" class="wpallexport-help" style="position: relative; top: -2px;" title="<?php esc_attr_e('This feature is not available for user exports.', 'wp-all-export'); ?>">?</a>
 

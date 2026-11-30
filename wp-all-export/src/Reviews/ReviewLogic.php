@@ -132,7 +132,7 @@ class ReviewLogic
 	    }
 
 	    // Check if the WooCommerce Export Add-On is installed
-	    if( class_exists('PMWE_Plugin') and PMWE_EDITION == "paid" ){
+	    if( \XmlExportEngine::get_addons_service()->isWooCommerceProAddonActive() ){
 		    $proInUse .= 'Installed Pro Plugin: WooCommerce Export Add-On Pro <br/><br/>';
 	    }
 

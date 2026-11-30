@@ -3,6 +3,7 @@
 namespace Wpae\Scheduling;
 
 
+use Wpae\Scheduling\Exception\SchedulingHttpException;
 use Wpae\Scheduling\Interval\ScheduleTime;
 
 class Scheduling
@@ -70,7 +71,12 @@ class Scheduling
             return true;
         }
 
-        $schedule = $this->getSchedule($id);
+        try {
+            $schedule = $this->getSchedule($id);
+        } catch (SchedulingHttpException $e) {
+            return false;
+        }
+
         if($schedule) {
             $this->deleteSchedule($schedule->id);
         }
@@ -153,6 +159,7 @@ class Scheduling
 
         $scheduleTime = array(
             'enabled' => $enabled,
+            'key' => \PMXE_Plugin::getInstance()->getOption('cron_job_key'),
             'schedule' => array(
                 'timezone' => $scheduleTime->getTimezone(),
                 'monthly' => $scheduleTime->isMonthly(),
@@ -219,7 +226,11 @@ class Scheduling
 
     public function updateApiKey($elementId, $newKey) {
 
-        $remoteSchedule = $this->getSchedule($elementId);
+        try {
+            $remoteSchedule = $this->getSchedule($elementId);
+        } catch (SchedulingHttpException $e) {
+            return;
+        }
 
         if ($remoteSchedule) {
             $this->schedulingApi->updateScheduleKey($remoteSchedule->id, $newKey);

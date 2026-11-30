@@ -5,22 +5,8 @@ class PMXE_Download
 
 	static public function zip($file_name)
 	{
-		$uploads    = wp_upload_dir();
-		$bundle_url = $uploads['baseurl'] . str_replace($uploads['basedir'], '', $file_name);
-        $bundle_url = str_replace( "\\", "/", $bundle_url );
-		wp_safe_redirect($bundle_url);
-		die;
+		self::sendFile("Content-Type: application/zip", $file_name);
 	}
-
-	static public function xls($file_name)
-	{
-		self::sendFile("Content-Type: application/vnd.ms-excel; charset=UTF-8", $file_name);
-	}
-
-    static public function xlsx($file_name)
-    {
-        self::sendFile("Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; charset=UTF-8", $file_name);
-    }
 
 	static public function csv($file_name)
 	{

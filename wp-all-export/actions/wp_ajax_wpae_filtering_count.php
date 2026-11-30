@@ -53,9 +53,10 @@ function pmxe_wp_ajax_wpae_filtering_count()
         XmlExportEngine::$exportOptions['wpml_lang'] = empty($post['wpml_lang']) ? $sessionLang : $post['wpml_lang'];
     }
 
+    $wpml_switched = false;
     if (class_exists('SitePress') && !empty(XmlExportEngine::$exportOptions['wpml_lang'])) {
         PMXE_Plugin::$session->set('wpml_lang', XmlExportEngine::$exportOptions['wpml_lang']);
-        do_action('wpml_switch_language', XmlExportEngine::$exportOptions['wpml_lang']);
+        $wpml_switched = \Wpae\WordPress\WpmlLanguage::switchTo(XmlExportEngine::$exportOptions['wpml_lang']);
     }
 
     XmlExportEngine::$is_user_export = ('users' == $post['cpt'] or 'shop_customer' == $post['cpt']) ? true : false;
@@ -110,19 +111,9 @@ function pmxe_wp_ajax_wpae_filtering_count()
             remove_action('pre_user_query', 'wp_all_export_pre_user_query');
             ob_get_clean();
         } elseif (XmlExportEngine::$is_comment_export) {
-            // get total comments
-            // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- intentional: executes saved WP_Query argument string
-            $totalQuery = eval('return new WP_Comment_Query(array(' . PMXE_Plugin::$session->get('wp_query') . ', \'number\' => 10, \'count\' => true ));');
-            $total_records = $totalQuery->get_comments();
-
-            ob_start();
-            // get comments depends on filters
-            add_action('comments_clauses', 'wp_all_export_comments_clauses', 10, 1);
             // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- intentional: executes saved WP_Query argument string
             $exportQuery = eval('return new WP_Comment_Query(array(' . PMXE_Plugin::$session->get('wp_query') . '));');
-            $foundRecords = $exportQuery->get_comments();
-            remove_action('comments_clauses', 'wp_all_export_comments_clauses');
-            ob_get_clean();
+            $total_records = $foundRecords = count($exportQuery->get_comments());
         } else {
 
             remove_all_actions('parse_query');
@@ -182,64 +173,11 @@ function pmxe_wp_ajax_wpae_filtering_count()
             remove_action('pre_user_query', 'wp_all_export_pre_user_query');
             ob_get_clean();
         } elseif ('comments' == $post['cpt']) {
-            // get total comments
-            global $wp_version;
-
-            if (version_compare($wp_version, '4.2.0', '>=')) {
-                $totalQuery = new WP_Comment_Query(array('orderby' => 'comment_ID', 'order' => 'ASC', 'number' => 10, 'count' => true));
-                $total_records = $totalQuery->get_comments();
-            } else {
-                $total_records = get_comments(array('orderby' => 'comment_ID', 'order' => 'ASC', 'number' => 10, 'count' => true));
-            }
-
-            ob_start();
-            // get comments depends on filters
-            add_action('comments_clauses', 'wp_all_export_comments_clauses', 10, 1);
-
-            if (version_compare($wp_version, '4.2.0', '>=')) {
-                $exportQuery = new WP_Comment_Query(array('orderby' => 'comment_ID', 'order' => 'ASC'));
-                $foundRecords = count($exportQuery->get_comments());
-            } else {
-                $foundRecords = count(get_comments(array('orderby' => 'comment_ID', 'order' => 'ASC')));
-            }
-            remove_action('comments_clauses', 'wp_all_export_comments_clauses');
-            ob_get_clean();
+            $exportQuery = new WP_Comment_Query(array('orderby' => 'comment_ID', 'order' => 'ASC'));
+            $total_records = $foundRecords = count($exportQuery->get_comments());
         } elseif ('taxonomies' == $post['cpt']) {
-            global $wp_version;
-
-            if (version_compare($wp_version, '4.6.0', '>=')) {
-                $totalQuery = new WP_Term_Query(array(
-                    'taxonomy' => $post['taxonomy_to_export'],
-                    'orderby' => 'name',
-                    'order' => 'ASC',
-                    'number' => 10,
-                    'hide_empty' => FALSE
-                ));
-                $total_records = count($totalQuery->get_terms());
-
-                ob_start();
-                // get comments depends on filters
-                add_filter('terms_clauses', 'wp_all_export_terms_clauses', 10, 3);
-                $exportQuery = new WP_Term_Query(array(
-                    'taxonomy' => $post['taxonomy_to_export'],
-                    'orderby' => 'name',
-                    'order' => 'ASC',
-                    'hide_empty' => FALSE
-                ));
-                $foundRecords = count($exportQuery->get_terms());
-                remove_filter('terms_clauses', 'wp_all_export_terms_clauses');
-                ob_get_clean();
-            } else {
-                ?>
-                <div class="founded_records">
-                    <h3><?php esc_html_e('Unable to Export', 'wp-all-export'); ?></h3>
-                    <h4><?php printf(esc_html__("Exporting taxonomies requires WordPress 4.6 or greater", "wp-all-export"), esc_html(wp_all_export_get_cpt_name($cpt, 2, $post))); ?></h4>
-                </div>
-                <?php
-                exit(json_encode(array('html' => ob_get_clean(), 'found_records' => 0, 'hasVariations' => $hasVariations)));
-                die;
-            }
-
+            $exportQuery = new WP_Term_Query(array('taxonomy' => $post['taxonomy_to_export'], 'orderby' => 'name', 'order' => 'ASC', 'hide_empty' => false));
+            $total_records = $foundRecords = count($exportQuery->get_terms());
         } else {
             if (strpos($post['cpt'], 'custom_') === 0) {
 
@@ -352,6 +290,8 @@ function pmxe_wp_ajax_wpae_filtering_count()
 
         }
     }
+
+    \Wpae\WordPress\WpmlLanguage::restore($wpml_switched);
 
     if (isset($exportQuery)) {
         PMXE_Plugin::$session->set('exportQuery', $exportQuery);

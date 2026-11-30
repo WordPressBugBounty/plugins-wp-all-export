@@ -87,48 +87,6 @@ class PMXE_Admin_Manage extends PMXE_Controller_Admin {
 	}	
 
 	/**
-	 * Cron Scheduling
-	 */
-	public function scheduling() {
-		$this->data['id'] = $id = $this->input->get('id');
-		$this->data['cron_job_key'] = PMXE_Plugin::getInstance()->getOption('cron_job_key');
-		$this->data['item'] = $item = new PMXE_Export_Record();
-		if ( ! $id or $item->getById($id)->isEmpty()) {
-			wp_safe_redirect($this->baseUrl); die();
-		}
-
-		$wp_uploads = wp_upload_dir();	
-
-		$this->data['file_path'] = site_url() . '/wp-load.php?security_token=' . substr(md5($this->data['cron_job_key'] . $item['id']), 0, 16) . '&export_id=' . $item['id'] . '&action=get_data';
-
-		$this->data['bundle_url'] = ''; 
-
-		if ( ! empty($item['options']['bundlepath']) )
-		{			
-			$this->data['bundle_url'] = site_url() . '/wp-load.php?security_token=' . substr(md5($this->data['cron_job_key'] . $item['id']), 0, 16) . '&export_id=' . $item['id'] . '&action=get_bundle&t=zip';
-		}		
-
-		$this->render();
-	}
-
-	/**
-	 * Google merchants info
-	 */
-	public function google_merchants_info() {
-
-		$this->data['id'] = $id = $this->input->get('id');
-		$this->data['cron_job_key'] = PMXE_Plugin::getInstance()->getOption('cron_job_key');
-		$this->data['item'] = $item = new PMXE_Export_Record();
-		if ( ! $id or $item->getById($id)->isEmpty()) {
-			wp_safe_redirect($this->baseUrl); die();
-		}
-		
-		$this->data['file_path'] = site_url() . '/wp-load.php?security_token=' . substr(md5($this->data['cron_job_key'] . $item['id']), 0, 16) . '&export_id=' . $item['id'] . '&action=get_data';
-
-		$this->render();
-	}
-
-	/**
 	 * Download import templates
 	 */
 	public function templates() {
@@ -396,15 +354,15 @@ class PMXE_Admin_Manage extends PMXE_Controller_Admin {
 			{	
 				if ( ! empty($export->options['split_files_list']))
 				{					
-					$tmp_dir    = $uploads['basedir'] . DIRECTORY_SEPARATOR . PMXE_Plugin::TEMP_DIRECTORY . DIRECTORY_SEPARATOR . md5($export->id) . DIRECTORY_SEPARATOR;
+					$tmp_dir    = $uploads['basedir'] . DIRECTORY_SEPARATOR . PMXE_Plugin::TEMP_DIRECTORY . DIRECTORY_SEPARATOR . 'split-' . wp_generate_password(32, false) . DIRECTORY_SEPARATOR;
 					$bundle_dir = $tmp_dir . 'split_files' . DIRECTORY_SEPARATOR;
-
-					wp_all_export_rrmdir($tmp_dir);
 
 					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
 					@mkdir($tmp_dir);
 					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- export plugin reads/writes its own files in uploads dir, WP_Filesystem not viable for streamed CSV/XML output
 					@mkdir($bundle_dir);
+
+					register_shutdown_function('wp_all_export_rrmdir', $tmp_dir);
 
 					foreach ($export->options['split_files_list'] as $file) {
 						@copy( $file, $bundle_dir . basename($file) );							
@@ -418,8 +376,6 @@ class PMXE_Admin_Manage extends PMXE_Controller_Admin {
 
 					if (file_exists($bundle_path))
 					{
-						$bundle_url = $uploads['baseurl'] . str_replace($uploads['basedir'], '', $bundle_path);
-
 						PMXE_download::zip($bundle_path);						
 					}	
 				}						
@@ -463,22 +419,11 @@ class PMXE_Admin_Manage extends PMXE_Controller_Admin {
 					switch ($export->options['export_to']) 
 					{
 						case 'xml':
-							if($export['options']['xml_template_type'] == XmlExportEngine::EXPORT_TYPE_GOOLE_MERCHANTS) {
-								PMXE_Download::txt($filepath);
-							} else {
-								PMXE_download::xml($filepath);
-							}
+							PMXE_download::xml($filepath);
 
 							break;
 						case 'csv':							
-							if (empty($export->options['export_to_sheet']) or $export->options['export_to_sheet'] == 'csv')
-							{
-								PMXE_download::csv($filepath);		
-							}							
-							else 
-							{													
-								PMXE_download::xls($filepath);		
-							}
+							PMXE_download::csv($filepath);
 							break;
 						default:
 							wp_safe_redirect(esc_url_raw(add_query_arg('pmxe_nt', urlencode(__('File format not supported', 'wp-all-export')), $this->baseUrl)));
@@ -510,30 +455,30 @@ class PMXE_Admin_Manage extends PMXE_Controller_Admin {
         $post_types = PMXE_Plugin::$session->get('cpt');
         if (!empty($post_types)) {
             if (in_array('users', $post_types)) {
-                $friendly_name = 'Users Export - ' . wp_date("Y F d H:i");
+                $friendly_name = 'Users Export - ' . date_i18n("Y F d H:i");
                 return $friendly_name;
             } elseif (in_array('shop_customer', $post_types)) {
-                $friendly_name = 'Customers Export - ' . wp_date("Y F d H:i");
+                $friendly_name = 'Customers Export - ' . date_i18n("Y F d H:i");
                 return $friendly_name;
             } elseif (in_array('comments', $post_types)) {
-                $friendly_name = 'Comments Export - ' . wp_date("Y F d H:i");
+                $friendly_name = 'Comments Export - ' . date_i18n("Y F d H:i");
                 return $friendly_name;
             } elseif (in_array('taxonomies', $post_types)) {
                 $tx = get_taxonomy($post['taxonomy_to_export']);
                 if (!empty($tx->labels->name)) {
-                    $friendly_name = $tx->labels->name . ' Export - ' . wp_date("Y F d H:i");
+                    $friendly_name = $tx->labels->name . ' Export - ' . date_i18n("Y F d H:i");
                     return $friendly_name;
                 } else {
-                    $friendly_name = 'Taxonomy Terms Export - ' . wp_date("Y F d H:i");
+                    $friendly_name = 'Taxonomy Terms Export - ' . date_i18n("Y F d H:i");
                     return $friendly_name;
                 }
             } else {
                 $post_type_details = get_post_type_object(array_shift($post_types));
-                $friendly_name = $post_type_details->labels->name . ' Export - ' . wp_date("Y F d H:i");
+                $friendly_name = $post_type_details->labels->name . ' Export - ' . date_i18n("Y F d H:i");
                 return $friendly_name;
             }
         } else {
-            $friendly_name = 'WP_Query Export - ' . wp_date("Y F d H:i");
+            $friendly_name = 'WP_Query Export - ' . date_i18n("Y F d H:i");
             return $friendly_name;
         }
     }

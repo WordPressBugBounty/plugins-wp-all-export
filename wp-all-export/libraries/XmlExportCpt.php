@@ -49,7 +49,7 @@ final class XmlExportCpt
 
         $is_xml_export = false;
 
-        if (!empty($xmlWriter) && $exportOptions['export_to'] == XmlExportEngine::EXPORT_TYPE_XML && !in_array($exportOptions['xml_template_type'], array('custom', 'XmlGoogleMerchants'))) {
+        if (!empty($xmlWriter) && $exportOptions['export_to'] == XmlExportEngine::EXPORT_TYPE_XML) {
             $is_xml_export = true;
         }
 
@@ -66,7 +66,7 @@ final class XmlExportCpt
                 // skip shop order items data
                 if ($pType == "shop_order" and strpos($exportOptions['cc_label'][$ID], "item_data__") !== false and !$is_item_data) continue;
 
-                $fieldName = apply_filters('wp_all_export_field_name', wp_all_export_parse_field_name($exportOptions['cc_name'][$ID]), XmlExportEngine::$exportID);
+                $fieldName = apply_filters('wp_all_export_field_name', wp_all_export_parse_field_name($exportOptions['cc_name'][$ID], wp_all_export_field_name_data_names($exportOptions, $ID)), XmlExportEngine::$exportID);
                 $fieldValue = str_replace("item_data__", "", $exportOptions['cc_value'][$ID]);
                 $fieldLabel = str_replace("item_data__", "", $exportOptions['cc_label'][$ID]);
                 $fieldSql = $exportOptions['cc_sql'][$ID];
@@ -157,11 +157,6 @@ final class XmlExportCpt
                                     $postContent = str_replace("ids=\"" . implode(",", $imgs) . "\"", "ids=\"" . implode(",", $gallery_images) . "\"", $postContent);
                                 }
                             }
-                        }
-
-                        if (isset($exportOptions['export_to']) && $exportOptions['export_to'] == XmlExportEngine::EXPORT_TYPE_XML && $exportOptions['xml_template_type'] == 'custom') {
-                            $postContent = str_replace('[', '**OPENSHORTCODE**', $postContent);
-                            $postContent = str_replace(']', '**CLOSESHORTCODE**', $postContent);
                         }
 
                         $val = apply_filters('pmxe_post_content', pmxe_filter($postContent, $fieldSnippet), $entry->ID);
@@ -316,6 +311,7 @@ final class XmlExportCpt
 
 	                        // Clear the meta values from the previous iteration.
 	                        $cur_meta_values = null;
+	                        $orderHasField = false;
 
 	                        $val = "";
 
@@ -326,14 +322,27 @@ final class XmlExportCpt
 		                        $metaName = 'get' . $fieldValue;
 
 		                        if(method_exists('WC_Order', $metaName)) {
-			                        $cur_meta_values = $order->$metaName();
+			                        $orderValue = $order->$metaName();
+			                        $orderHasField = true;
 		                        }else {
-			                        $cur_meta_values = $order->get_meta( $fieldValue );
+			                        $orderValue = $order->get_meta( $fieldValue );
+			                        $orderHasField = $order->meta_exists( $fieldValue );
 		                        }
+
+		                        // Match what posts storage keeps in postmeta for the same field.
+		                        if ( is_bool( $orderValue ) && '_new_order_email_sent' === $fieldValue ) {
+			                        $orderValue = $orderValue ? 'true' : 'false';
+		                        } elseif ( is_bool( $orderValue ) ) {
+			                        $orderValue = wc_bool_to_string( $orderValue );
+		                        } elseif ( $orderValue instanceof WC_DateTime ) {
+			                        $orderValue = $orderValue->getTimestamp();
+		                        }
+
+		                        $cur_meta_values = ( null === $orderValue || '' === $orderValue || array() === $orderValue ) ? array() : array( $orderValue );
 	                        }
 
-	                        // Retrieve meta from *postmeta table if no value was found above.
-	                        if ( empty( $cur_meta_values ) ) {
+	                        // With HPOS authoritative, postmeta only holds stale pre-migration copies of the order's own fields.
+	                        if ( empty( $cur_meta_values ) && ! $orderHasField ) {
 		                        $cur_meta_values = get_post_meta( $entry->order_id ?? $entry->ID, $fieldValue );
 	                        }
 
@@ -489,6 +498,7 @@ final class XmlExportCpt
                                 $entry_id = $entry->ID;
                             }
 
+                            $wpml_switched = false;
                             // switch to post language if WPML installed
                             if (class_exists('SitePress')) {
                                 $post_type = get_post_type($entry_id);
@@ -501,8 +511,7 @@ final class XmlExportCpt
                                     )
                                 );
                                 $language_code = empty($post_language_details->language_code) ? '' : $post_language_details->language_code;
-                                $current_language = apply_filters('wpml_current_language', null);
-                                do_action('wpml_switch_language', $language_code);
+                                $wpml_switched = \Wpae\WordPress\WpmlLanguage::switchTo($language_code);
                             }
 
                             $txes_list = get_the_terms($entry_id, $fieldValue);
@@ -548,10 +557,7 @@ final class XmlExportCpt
 
                             }
 
-                            // swith to current language if WPML installed
-                            if (class_exists('SitePress')) {
-                                do_action('wpml_switch_language', $current_language);
-                            }
+                            \Wpae\WordPress\WpmlLanguage::restore($wpml_switched);
                         }
 
                         break;
@@ -567,8 +573,27 @@ final class XmlExportCpt
                                 if (strpos($fieldCode, '[') === 0) {
                                     $val = do_shortcode(str_replace("%%VALUE%%", $val, $fieldCode));
                                 } else {
-                                    // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- intentional: executes saved WP_Query argument string
-                                    $val = eval('return ' . stripcslashes(str_replace("%%VALUE%%", $val, $fieldCode)) . ';');
+                                    $wpae_bound = array($val);
+                                    $wpae_snippet = str_replace("%%VALUE%%", wp_all_export_bound_placeholder(0), stripcslashes($fieldCode));
+                                    try {
+                                        // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- intentional: evaluates the admin-authored PHP snippet; the SQL value is bound unless it is a plain literal
+                                        $val = eval('return ' . wp_all_export_bind_eval_values($wpae_snippet, $wpae_bound) . ';');
+                                    } catch (\ParseError $e) {
+                                        // An empty value pasted in the old way can leave invalid PHP; read it as null instead.
+                                        if (trim((string) $val) !== '') {
+                                            throw $e;
+                                        }
+                                        // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- intentional: same snippet, value bound
+                                        $val = eval('return ' . wp_all_export_bind_eval_values($wpae_snippet) . ';');
+                                    } catch (\TypeError $e) {
+                                        // A non-numeric value where the snippet needs a number used to be coerced to its leading number instead of stopping the export.
+                                        if ( ! is_string($val) || is_numeric(trim($val))) {
+                                            throw $e;
+                                        }
+                                        $wpae_bound = array((float) $val);
+                                        // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- intentional: same snippet, value coerced to a number
+                                        $val = eval('return ' . wp_all_export_bind_eval_values($wpae_snippet) . ';');
+                                    }
                                 }
                             }
                             wp_all_export_write_article($article, $element_name, apply_filters('pmxe_sql_field', $val, $element_name, $entry->ID));

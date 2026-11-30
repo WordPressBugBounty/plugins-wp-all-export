@@ -23,6 +23,11 @@ function wpae_api() {
     $controller = 'Wpae\\App\\Controller\\'.ucwords($routeParts[0]).'Controller';
     $action = ucwords($routeParts[1]).'Action';
 
+    if (!class_exists($controller) || !method_exists($controller, $action)) {
+        (new \Wpae\Http\JsonResponse(array('message' => 'Not found'), 404))->render();
+        return;
+    }
+
     $controller = new $controller($container);
     $response = $controller->$action($request);
 

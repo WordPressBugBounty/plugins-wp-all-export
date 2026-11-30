@@ -90,7 +90,7 @@ if(!defined('ABSPATH')) {
 																		$field_label = (!empty($post['cc_name'][$ID])) ? $post['cc_name'][$ID] : $post['cc_label'][$ID]; 
 																		$field_name  = (!empty($post['cc_name'][$ID])) ? $post['cc_name'][$ID] : trim(str_replace(" ", "_", $post['cc_label'][$ID]));
 																		$field_type = $post['cc_type'][$ID];
-																		$field_options = esc_html($post['cc_options'][$ID]);
+																		$field_options = esc_html(isset($post['cc_options'][$ID]) ? $post['cc_options'][$ID] : '');
 																	?>
 																	<label class="wpallexport-xml-element"><?php echo (strtolower($field_label) == "id") ? "ID" : esc_html($field_label); ?></label>
 																	<input type="hidden" name="ids[]" value="1"/>
@@ -113,7 +113,7 @@ if(!defined('ABSPATH')) {
 												elseif ($this->isWizard)
 												{
 													$new_export = true;
-													if ( empty($post['cpt']) and $addons->isWooCommerceAddonActive() and ! XmlExportWooCommerceOrder::$is_active and ($addons->isUserAddonActive() and ! XmlExportUser::$is_active) ){
+													if ( empty($post['cpt']) and $addons->isWooCommerceAddonActive() and !(XmlExportEngine::$woo_order_export && XmlExportWooCommerceOrder::$is_active) and ($addons->isUserAddonActive() and ! XmlExportUser::$is_active) ){
 														$init_fields[] = 
 															array(
 																'label' => 'post_type',
@@ -165,7 +165,7 @@ if(!defined('ABSPATH')) {
 								</div>
 
 								<!-- Warning Messages -->
-                                <?php if ( (($addons->isWooCommerceAddonActive() || $addons->isWooCommerceOrderAddonActive()) && ! XmlExportWooCommerceOrder::$is_active) && ! XmlExportTaxonomy::$is_active ) : ?>
+                                <?php if ( (($addons->isWooCommerceAddonActive() || $addons->isWooCommerceOrderAddonActive()) && !(XmlExportEngine::$woo_order_export && XmlExportWooCommerceOrder::$is_active)) && ! XmlExportTaxonomy::$is_active ) : ?>
 								<div class="wp-all-export-warning" <?php if ( empty($post['ids']) or count($post['ids']) > 1 ) echo 'style="display:none;"'; ?>>
 									<p></p>
 									<?php /* translators: %s: missing required field name */ ?>
@@ -178,7 +178,7 @@ if(!defined('ABSPATH')) {
 								<input type="hidden" id="is_product_export" value="1"/>
 								<?php endif; ?>
 
-								<?php if ( empty($post['cpt']) and ! (($addons->isWooCommerceAddonActive() || $addons->isWooCommerceOrderAddonActive()) && XmlExportWooCommerceOrder::$is_active) and ! ($addons->isUserAddonActive() && XmlExportUser::$is_active) and ! XmlExportTaxonomy::$is_active ) : ?>
+								<?php if ( empty($post['cpt']) and ! (($addons->isWooCommerceAddonActive() || $addons->isWooCommerceOrderAddonActive()) && (XmlExportEngine::$woo_order_export && XmlExportWooCommerceOrder::$is_active)) and ! ($addons->isUserAddonActive() && XmlExportUser::$is_active) and ! XmlExportTaxonomy::$is_active ) : ?>
 								<input type="hidden" id="is_wp_query" value="1"/>								
 								<?php endif; ?>
 																									
@@ -233,7 +233,7 @@ if(!defined('ABSPATH')) {
 										<input type="hidden" id="show_cdata_in_preview" value="<?php echo esc_attr($post['show_cdata_in_preview']); ?>" name="show_cdata_in_preview" />
 
 										<div>
-                                            <?php if( (XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() || XmlExportEngine::get_addons_service()->isWooCommerceProductAddonActive()) && XmlExportWooCommerce::$is_active)
+                                            <?php if( (XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() || XmlExportEngine::get_addons_service()->isWooCommerceProductAddonActive()) && XmlExportEngine::$woo_export && XmlExportWooCommerce::$is_active)
                                             {
                                                 include('variation_options.php');
                                             }
@@ -287,6 +287,19 @@ if(!defined('ABSPATH')) {
 												<label style="width: 80px; margin-left: 20px;"><?php esc_html_e('Separator:','wp-all-export');?></label>
 												<input type="text" name="delimiter" value="<?php echo esc_attr($post['delimiter']) ?>" style="width: 40px; height: 30px; top: 0px; text-align: center;"/>
 											</div>
+											<?php $csv_escape = \Wpae\Csv\CsvWriter::formatFor($post); ?>
+											<div class="wp-all-export-csv-format" style="margin-left: 20px;">
+												<h4><?php esc_html_e('CSV Format', 'wp-all-export'); ?></h4>
+												<div class="input">
+													<input type="radio" id="csv_escape_rfc" name="csv_escape" value="rfc" <?php if ($csv_escape === 'rfc'):?>checked="checked"<?php endif; ?>/>
+													<label for="csv_escape_rfc"><?php esc_html_e('Standard (RFC 4180)', 'wp-all-export'); ?></label>
+												</div>
+												<div class="input">
+													<input type="radio" id="csv_escape_backslash" name="csv_escape" value="backslash" <?php if ($csv_escape === 'backslash'):?>checked="checked"<?php endif; ?>/>
+													<label for="csv_escape_backslash"><?php esc_html_e('Backslash-escaped (compatible with older WP All Import)', 'wp-all-export'); ?></label>
+													<a href="#help" class="wpallexport-help" style="position: relative; top: 0px;" title="<?php esc_attr_e('Standard CSV opens correctly in Excel, Google Sheets and current WP All Import. Backslash-escaped matches files from earlier versions of WP All Export.', 'wp-all-export'); ?>">?</a>
+												</div>
+											</div>
 										</div>
 										<?php if (class_exists('SitePress')): ?>
 											<div class="wp-all-export-wpml-options" style="margin-left:20px;">
@@ -302,7 +315,7 @@ if(!defined('ABSPATH')) {
 											</div>
 										<?php endif; ?>
 										<div style="margin-left:20px;">
-                                            <?php if( (XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() || XmlExportEngine::get_addons_service()->isWooCommerceProductAddonActive()) && XmlExportWooCommerce::$is_active)
+                                            <?php if( (XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() || XmlExportEngine::get_addons_service()->isWooCommerceProductAddonActive()) && XmlExportEngine::$woo_export && XmlExportWooCommerce::$is_active)
                                             {
                                                 include('variation_options.php');
                                             }
@@ -312,7 +325,7 @@ if(!defined('ABSPATH')) {
 											<p><?php esc_html_e("You will not be able to reimport data to the product variations, and you will not be able to import these products to another site.", 'wp-all-export'); ?></p>
 										</div>
 										<!-- Display each product in its own row -->
-										<?php if ( ($addons->isWooCommerceAddonActive() && XmlExportWooCommerceOrder::$is_active) ): ?>
+										<?php if ( ($addons->isWooCommerceAddonActive() && (XmlExportEngine::$woo_order_export && XmlExportWooCommerceOrder::$is_active)) ): ?>
 											<div class="input" style="float: left; margin-top: 15px; margin-left:20px;" id="woo_commerce_order">
 												<input type="hidden" name="order_item_per_row" value="0"/>
 												<input type="checkbox" id="order_item_per_row" name="order_item_per_row" value="1" <?php if ($post['order_item_per_row']):?>checked="checked"<?php endif; ?> class="switcher"/>
@@ -385,7 +398,7 @@ if(!defined('ABSPATH')) {
 													<option value="simple" <?php if ($post['xml_template_type'] == 'simple') echo 'selected="selected"';?>><?php esc_html_e('Simple XML Feed', 'wp-all-export'); ?></option>
 													<option value="custom" <?php if ($post['xml_template_type'] == 'custom') echo 'selected="selected"';?>><?php esc_html_e('Custom XML Feed', 'wp-all-export'); ?></option>
 													<?php
-													if(in_array('product', $post['cpt'])) {
+													if(in_array('product', $post['cpt']) && class_exists('WooCommerce')) {
 														?>
 														<option value="<?php echo esc_attr(XmlExportEngine::EXPORT_TYPE_GOOLE_MERCHANTS); ?>" <?php if ($post['xml_template_type'] == XmlExportEngine::EXPORT_TYPE_GOOLE_MERCHANTS) echo 'selected="selected"';?>><?php esc_html_e('Google Merchant Center Product Feed', 'wp-all-export'); ?></option>
 													<?php

@@ -45,7 +45,7 @@ if(!defined('ABSPATH')) {
 		<fieldset id="wp_all_export_filtering_rules">					
 			<?php
 			$filter_rules = $post['filter_rules_hierarhy'];
-			$filter_rules_hierarhy = json_decode($filter_rules);											
+			$filter_rules_hierarhy = json_decode((string) $filter_rules);											
 			?>
 			<p id="date_field_notice" style="margin: 5px 0px 20px; text-align: center;"><?php echo wp_kses(__('Date filters use natural language.<br>For example, to return records created in the last week: <i>date ▸ newer than ▸ last week</i>.<br>For all records created in 2016: <i>date ▸ older than ▸ 1/1/2017</i> AND <i>date ▸ newer than ▸ 12/31/2015</i>', 'wp-all-export'), array('br' => array(), 'i' => array()));?>.</p>
 			<p id="no_options_notice" style="margin:20px 0 5px; text-align:center; <?php if ( ! empty($filter_rules_hierarhy) and is_array($filter_rules_hierarhy) ) echo 'display:none;';?>"><?php esc_html_e('No filtering options. Add filtering options to only export records matching some specified criteria.', 'wp-all-export');?></p>

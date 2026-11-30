@@ -19,12 +19,7 @@ if ( ! function_exists('wp_all_export_generate_export_file') )
 		
 		if ( ! $export->isEmpty())
 		{
-			if($export->options['export_to'] == XmlExportEngine::EXPORT_TYPE_XML &&
-			$export->options['xml_template_type'] == XmlExportEngine::EXPORT_TYPE_GOOLE_MERCHANTS) {
-				$extension = \Wpae\App\Service\ExportGoogleMerchants::GOOGLE_MERCHANTS_EXTENSION;
-			} else {
-				$extension = $export->options['export_to'];
-			}
+			$extension = $export->options['export_to'];
 
 			if ( $export->options['creata_a_new_export_file'] )
 			{

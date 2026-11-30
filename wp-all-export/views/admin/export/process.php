@@ -42,7 +42,7 @@ if(!defined('ABSPATH')) {
                 </div>
             </div>
             <?php
-            if ((XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() || XmlExportEngine::get_addons_service()->isWooCommerceOrderAddonActive() ) && XmlExportWooCommerceOrder::$is_active && $update_previous->options['export_type'] == 'specific') {
+            if ((XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() || XmlExportEngine::get_addons_service()->isWooCommerceOrderAddonActive() ) && (XmlExportEngine::$woo_order_export && XmlExportWooCommerceOrder::$is_active) && $update_previous->options['export_type'] == 'specific') {
 
                 $exportList = new PMXE_Export_List();
                 foreach ($exportList->getBy('parent_id', $update_previous->id)->convertRecords() as $child_export) {
@@ -88,6 +88,25 @@ if(!defined('ABSPATH')) {
 					<div class="found_records terminated" style="background-position: 0 50% !important;">
 						<h3><?php esc_html_e('Your server terminated the export process', 'wp-all-export'); ?></h3>
 						<h4 style="width: 78%; line-height: 25px;"><?php esc_html_e("Ask your host to check your server's error log. They will be able to determine why your server is terminating the export process.", "wp-all-export"); ?></h4>
+					</div>
+				</div>
+			</div>
+		</span>
+        <span id="wpallexport-error-pro-required" style="display: none;">
+			<div class="wpallexport-content-section" style="display:block; position: relative;">
+				<div class="wpallexport-notify-wrapper">
+					<div class="found_records terminated" style="background-position: 0 50% !important;">
+						<h3><?php esc_html_e('WP All Export Pro is required to run this export', 'wp-all-export'); ?></h3>
+						<h4 style="width: 78%; line-height: 25px;"><?php
+							echo wp_kses(
+								sprintf(
+									/* translators: %s: link to the customer portal downloads page */
+									esc_html__('If you already own it, download it from your account at %s, then install and activate it.', 'wp-all-export'),
+									'<a href="https://www.wpallimport.com/portal/downloads" target="_blank">wpallimport.com/portal/downloads</a>'
+								),
+								array('a' => array('href' => true, 'target' => true))
+							);
+						?></h4>
 					</div>
 				</div>
 			</div>
@@ -228,8 +247,12 @@ if(!defined('ABSPATH')) {
                     error: function (request, status, error) {
                         $('#status').html('Error');
                         window.onbeforeunload = false;
-                        $('#process_notice').after(request.responseText);
-                        $('#wpallexport-error-terminated').show();
+                        if (request.getResponseHeader('X-WPAE-Refused') === '1') {
+                            $('#wpallexport-error-pro-required').show();
+                        } else {
+                            $('#process_notice').after(request.responseText);
+                            $('#wpallexport-error-terminated').show();
+                        }
                     },
                     dataType: "json"
                 });

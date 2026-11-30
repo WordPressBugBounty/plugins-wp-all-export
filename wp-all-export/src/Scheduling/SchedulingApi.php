@@ -56,10 +56,17 @@ class SchedulingApi
         );
 
         if ($response instanceof \WP_Error) {
-            return false;
+            throw new SchedulingHttpException($response->get_error_message());
         }
 
-        return json_decode($response['body']);
+        $code = (int) $response['response']['code'];
+        $body = json_decode($response['body']);
+
+        if (200 !== $code || !is_array($body)) {
+            throw new SchedulingHttpException(sprintf('Unexpected response (HTTP %d)', $code));
+        }
+
+        return $body;
     }
 
     public function getSchedule($scheduleId)
@@ -87,7 +94,13 @@ class SchedulingApi
         );
 
         if ($response instanceof \WP_Error) {
-            throw new SchedulingHttpException('There was a problem saving the schedule');
+            throw new SchedulingHttpException($response->get_error_message());
+        }
+
+        $code = (int) $response['response']['code'];
+
+        if ($code < 200 || $code > 299) {
+            throw new SchedulingHttpException(sprintf('Unexpected response (HTTP %d)', $code));
         }
 
         return $response;
@@ -141,7 +154,13 @@ class SchedulingApi
             ));
 
         if ($response instanceof \WP_Error) {
-            throw new SchedulingHttpException('There was a problem saving the schedule');
+            throw new SchedulingHttpException($response->get_error_message());
+        }
+
+        $code = (int) $response['response']['code'];
+
+        if ($code < 200 || $code > 299) {
+            throw new SchedulingHttpException(sprintf('Unexpected response (HTTP %d)', $code));
         }
 
         return $response;
