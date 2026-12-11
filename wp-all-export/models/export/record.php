@@ -5,6 +5,12 @@ defined( 'ABSPATH' ) || exit;
 
 
 class PMXE_Export_Record extends PMXE_Model_Record {
+
+    public function insert() {
+        $result = parent::insert();
+        PMXE_Telemetry::created($this);
+        return $result;
+    }
 		
 	/**
 	 * Initialize model instance
@@ -24,10 +30,14 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 	 * @chainable
 	 */
 	public function execute($logger = NULL, $cron = false) {
+        PMXE_Telemetry::watch_run($this->id);
 		$wpml_switched = false;
 
 		try {
 			$result = $this->run($logger, $cron, $wpml_switched);
+		} catch (\Throwable $e) {
+            PMXE_Telemetry::failed_run($this->id, $e);
+            throw $e;
 		} finally {
 			\Wpae\WordPress\WpmlLanguage::restore($wpml_switched);
 		}
@@ -717,7 +727,11 @@ class PMXE_Export_Record extends PMXE_Model_Record {
 		
 		if ( @file_exists($file_for_remote_access)) wp_delete_file($file_for_remote_access);
 
-		return parent::delete();
+		$result = parent::delete();
+		if ($result) {
+			PMXE_Telemetry::deleted($this->id);
+		}
+		return $result;
 	}
 	
 }

@@ -381,7 +381,7 @@ if ( ! class_exists('XmlExportEngine') ){
 				}
 
 				if (isset($this->post['exportquery']) && is_object($this->post['exportquery']) && property_exists($this->post['exportquery'], 'query') && !empty($this->post['exportquery']->query['post_type'])) {
-					$exportqueryPostType = [$this->post['exportquery']->query['post_type']];
+					$exportqueryPostType = is_array($this->post['exportquery']->query['post_type']) ? $this->post['exportquery']->query['post_type'] : [$this->post['exportquery']->query['post_type']];
 				}
 
 				if (empty($postTypes)) {
@@ -491,12 +491,15 @@ if ( ! class_exists('XmlExportEngine') ){
                     $this->errors->add('form-validation', __('WP Query field is required', 'wp-all-export'));
                 }
                 else if(!XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() && strpos($this->post['wp_query'], 'product') !== false && \class_exists('WooCommerce')) {
+                    \PMXE_Telemetry::addon_required('woocommerce', $this->post);
                     $this->errors->add('form-validation', __('The WooCommerce Export Add-On Pro is required to Export WooCommerce Products', 'wp-all-export'));
                 }
                 else if(!XmlExportEngine::get_addons_service()->isWooCommerceAddonActive()  && !XmlExportEngine::get_addons_service()->isWooCommerceOrderAddonActive() && strpos($this->post['wp_query'], 'shop_order') !== false) {
+                    \PMXE_Telemetry::addon_required('woocommerce', $this->post);
                     $this->errors->add('form-validation', __('The WooCommerce Export Add-On Pro is required to Export WooCommerce Orders', 'wp-all-export'));
                 }
                 else if(!XmlExportEngine::get_addons_service()->isWooCommerceAddonActive() && strpos($this->post['wp_query'], 'shop_coupon') !== false) {
+                    \PMXE_Telemetry::addon_required('woocommerce', $this->post);
                     $this->errors->add('form-validation', __('The WooCommerce Export Add-On Pro is required to Export WooCommerce Coupons', 'wp-all-export'));
                 }
 				else 

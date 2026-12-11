@@ -246,7 +246,7 @@ $columns = apply_filters('pmxe_manage_imports_columns', $columns);
                                                         in_array('shop_coupon', $item['options']['cpt']) ||
                                                         in_array('shop_review', $item['options']['cpt']) ) && !$addons->isWooCommerceAddonActive())
                                                 ||
-                                                ($item['options']['export_type'] == 'advanced' && !empty($item['options']['exportquery']) && in_array($item['options']['exportquery']->query['post_type'], array(array('product', 'product_variation'), 'shop_order', 'shop_coupon')) && !$addons->isWooCommerceAddonActive())
+                                                ($item['options']['export_type'] == 'advanced' && !empty($item['options']['exportquery']) && is_object($item['options']['exportquery']) && property_exists($item['options']['exportquery'], 'query') && in_array($item['options']['exportquery']->query['post_type'], array(array('product', 'product_variation'), 'shop_order', 'shop_coupon')) && !$addons->isWooCommerceAddonActive())
                                             ) {
                                                 ?>
                                                 href="<?php echo esc_url(add_query_arg(array('id' => $item['id'], 'action' => 'options','_wpnonce_options' => wp_create_nonce('options')), $this->baseUrl)) ?>"
@@ -515,7 +515,7 @@ $columns = apply_filters('pmxe_manage_imports_columns', $columns);
 	</div>
 	<div class="clear"></div>
 
-    <div class="wpallexport-negative-margin">
+    <div class="wpallexport-negative-margin<?php echo $page_links ? ' wpallexport-has-pager' : ''; ?>">
 		<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plugin-owned filter output; callback in filters/wpallexport_footer.php returns trusted static HTML
 		echo apply_filters('wpallexport_footer', ''); ?>
     </div>

@@ -9,7 +9,7 @@ if(empty($update_previous->options['cpt'])) {
 	$exportqueryPostType = [];
 
 	if ( isset( $update_previous->options['exportquery'] ) && is_object( $update_previous->options['exportquery'] ) && property_exists( $update_previous->options['exportquery'], 'query' ) && ! empty( $update_previous->options['exportquery']->query['post_type'] ) ) {
-		$exportqueryPostType = [ $update_previous->options['exportquery']->query['post_type'] ];
+		$exportqueryPostType = is_array($update_previous->options['exportquery']->query['post_type']) ? $update_previous->options['exportquery']->query['post_type'] : [ $update_previous->options['exportquery']->query['post_type'] ];
 	}
 
 	if ( empty( $postTypes ) ) {

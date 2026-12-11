@@ -9,7 +9,7 @@ Plugin URI: http://www.wpallimport.com/upgrade-to-wp-all-export-pro/?utm_source=
 Description: Export any post type to a CSV or XML file. Edit the exported data, and then re-import it later using WP All Import.
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Version: 1.7.0
+Version: 1.7.1
 Author: Soflyy
 */
 
@@ -67,7 +67,7 @@ else {
 	 */
 	define('PMXE_PREFIX', 'pmxe_');
 
-	define('PMXE_VERSION', '1.7.0');
+	define('PMXE_VERSION', '1.7.1');
 
     /**
      * Tells the addon-installer SDK that this core fires pmxe_scheduled_request_authenticated
@@ -202,6 +202,9 @@ else {
 
             // register autoloading method
             spl_autoload_register(array($this, 'autoload'));
+
+            require_once self::ROOT_DIR . '/vendor/autoload.php';
+            PMXE_Telemetry::boot();
 
             require_once self::ROOT_DIR . '/addon-api/autoload.php';
 

@@ -1,8 +1,8 @@
 === WP All Export – Drag & Drop Export to Any Custom CSV, XML & Excel ===
 Contributors: soflyy, wpallimport
 Requires at least: 5.0
-Tested up to: 7.1
-Stable tag: 1.7.0
+Tested up to: 7.2
+Stable tag: 1.7.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -119,6 +119,18 @@ Either: -
 * Upload the plugin from the Plugins page in WordPress
 * Unzip wp-all-export.zip and upload the contents to /wp-content/plugins/, and then activate the plugin from the Plugins page in WordPress
 
+== External services ==
+
+WP All Export can send usage data to our server, update.wpallimport.com, which forwards it to PostHog, our product analytics service. This is off by default. Nothing is sent unless a site administrator turns on "Allow Usage Tracking" when prompted or under All Export › Settings, and sending stops when that setting is turned off. The setting is shared with WP All Import.
+
+When usage tracking is on, the plugin sends:
+
+* Which features and wizard steps are used, and whether exports succeed or fail, with counts and timings.
+* A random install ID and the site URL.
+* The plugin version and environment details: WordPress, PHP and database versions, locale, active theme, active plugins and their versions, and memory and time limits.
+
+It never sends the contents of your export files or posts, and never sends user, customer or order details. We use this data only to decide which features and export types to improve first.
+
 == Frequently Asked Questions ==
 
 = How do I export WordPress data to CSV? =
@@ -200,6 +212,13 @@ Yes. Our plugin automatically detects all custom fields, categories, and tags cr
 If you are using the free version of the plugin, you can obtain support through the WordPress.org community forums. If you have purchased the premium version, you can email us directly and we will respond as quickly as we can, typically in less than one business day.
 
 == Changelog ==
+
+= 1.7.1 =
+* new feature: optional usage tracking, off until you allow it in the notice or in Settings
+* bug fix: the bottom pager on Manage Exports no longer overlaps the footer link when there is more than one page of exports
+* bug fix: XML exports keep non-Latin element names, such as Cyrillic column names, instead of failing
+* bug fix: saved advanced user exports no longer log warnings on Manage Exports and in scheduled runs
+* bug fix: exporting a WP_Query that selects several post types no longer stops with an error on the template step
 
 = 1.7.0 =
 * security improvement: the split files download is no longer left in a public folder after it is sent

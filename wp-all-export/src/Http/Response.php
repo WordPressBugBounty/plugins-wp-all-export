@@ -13,10 +13,11 @@ class Response
         'Content-Type' => 'text/html'
     );
 
-    public function __construct($content, $status = 200)
+    public function __construct($content, $status = 200, array $headers = array())
     {
         $this->content = $content;
         $this->status = $status;
+        $this->headers = array_merge($this->headers, $headers);
     }
 
     public function render()

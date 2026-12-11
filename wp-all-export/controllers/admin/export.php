@@ -170,6 +170,7 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
 
         }
 
+        PMXE_Telemetry::wizard_step('index', $this->isWizard, null, $post);
         $this->render();
     }
 
@@ -326,6 +327,7 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
             $this->data['wpml_options'] = $language_list;
         }
 
+        PMXE_Telemetry::wizard_step('template', $this->isWizard, $this->data['export'] ?? null, $post);
         $this->render();
     }
 
@@ -431,6 +433,7 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
             }
         }
 
+        PMXE_Telemetry::wizard_step('options', $this->isWizard, $this->data['export'] ?? null, $post);
         $this->render();
     }
 
@@ -512,6 +515,7 @@ class PMXE_Admin_Export extends PMXE_Controller_Admin
 
         }
 
+        PMXE_Telemetry::wizard_step('process', $this->isWizard, $export, (array) $export->options);
         $this->render();
     }
 

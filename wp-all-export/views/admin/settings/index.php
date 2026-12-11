@@ -50,6 +50,8 @@ if(!defined('ABSPATH')) {
 </form>
 <br />
 
+<?php PMXE_Telemetry::settings(); ?>
+
 <form name="settings" class="settings" method="post" action="<?php echo esc_url($this->baseUrl); ?>">
 
 	<h3><?php esc_html_e('Files', 'wp-all-export') ?></h3>

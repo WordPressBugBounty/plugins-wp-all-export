@@ -1,20 +1,34 @@
+# Copyright (C) 2026 Soflyy
+# This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
+"Project-Id-Version: WP All Export 1.6.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-all-export\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: POEditor.com\n"
-"Project-Id-Version: WP All Export\n"
-"Language: en-us\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"POT-Creation-Date: 2026-11-06T04:45:51+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wp-all-export\n"
 
 #. Plugin Name of the plugin/theme
-#: actions/admin_menu.php:11 actions/admin_menu.php:14
-#: actions/admin_menu.php:15 actions/admin_menu.php:16
-#: actions/admin_menu.php:18 views/admin/export/index.php:9
-#: views/admin/export/options.php:20 views/admin/export/process.php:9
-#: views/admin/export/template.php:7 views/admin/manage/index.php:4
-#: views/admin/manage/update.php:21 views/admin/settings/index.php:6
+#. Plugin Name of the plugin
+#: actions/admin_menu.php:11
+#: actions/admin_menu.php:14
+#: actions/admin_menu.php:15
+#: actions/admin_menu.php:16
+#: actions/admin_menu.php:18
+#: views/admin/export/index.php:9
+#: views/admin/export/options.php:20
+#: views/admin/export/process.php:9
+#: views/admin/export/template.php:7
+#: views/admin/manage/index.php:4
+#: views/admin/manage/update.php:21
+#: views/admin/settings/index.php:6
+#: wp-all-export.php
 msgid "WP All Export"
 msgstr ""
 
@@ -30,18 +44,23 @@ msgstr ""
 msgid "New Export"
 msgstr ""
 
-#: actions/admin_menu.php:15 views/admin/export/process.php:97
+#: actions/admin_menu.php:15
+#: views/admin/export/process.php:97
 #: views/admin/manage/index.php:5
 msgid "Manage Exports"
 msgstr ""
 
-#: actions/admin_menu.php:16 views/admin/settings/index.php:7
+#: actions/admin_menu.php:16
+#: views/admin/settings/index.php:7
 msgid "Settings"
 msgstr ""
 
-#: actions/admin_menu.php:18 views/admin/export/index.php:13
-#: views/admin/export/options.php:24 views/admin/export/process.php:13
-#: views/admin/export/template.php:12 views/admin/manage/update.php:25
+#: actions/admin_menu.php:18
+#: views/admin/export/index.php:13
+#: views/admin/export/options.php:24
+#: views/admin/export/process.php:13
+#: views/admin/export/template.php:12
+#: views/admin/manage/update.php:25
 msgid "Support"
 msgstr ""
 
@@ -51,13 +70,18 @@ msgstr ""
 #: actions/wp_ajax_generate_zapier_api_key.php:10
 #: actions/wp_ajax_wpae_available_rules.php:6
 #: actions/wp_ajax_wpae_available_rules.php:10
-#: actions/wp_ajax_wpae_filtering.php:6 actions/wp_ajax_wpae_filtering.php:10
+#: actions/wp_ajax_wpae_filtering.php:6
+#: actions/wp_ajax_wpae_filtering.php:10
 #: actions/wp_ajax_wpae_filtering_count.php:6
 #: actions/wp_ajax_wpae_filtering_count.php:10
-#: actions/wp_ajax_wpae_preview.php:8 actions/wp_ajax_wpae_preview.php:12
-#: actions/wp_ajax_wpallexport.php:8 actions/wp_ajax_wpallexport.php:12
-#: controllers/admin/manage.php:282 controllers/admin/manage.php:317
-#: controllers/admin/manage.php:354 controllers/admin/manage.php:407
+#: actions/wp_ajax_wpae_preview.php:8
+#: actions/wp_ajax_wpae_preview.php:12
+#: actions/wp_ajax_wpallexport.php:8
+#: actions/wp_ajax_wpallexport.php:12
+#: controllers/admin/manage.php:282
+#: controllers/admin/manage.php:317
+#: controllers/admin/manage.php:354
+#: controllers/admin/manage.php:407
 #: controllers/controller.php:118
 msgid "Security check"
 msgstr ""
@@ -185,7 +209,8 @@ msgstr ""
 msgid "Migrate %s"
 msgstr ""
 
-#: actions/wp_ajax_wpae_filtering.php:63 actions/wp_ajax_wpae_filtering.php:70
+#: actions/wp_ajax_wpae_filtering.php:63
+#: actions/wp_ajax_wpae_filtering.php:70
 msgid "Customize Export File"
 msgstr ""
 
@@ -244,19 +269,23 @@ msgstr ""
 msgid "XML template is empty."
 msgstr ""
 
-#: actions/wp_ajax_wpae_preview.php:174 actions/wp_ajax_wpae_preview.php:331
+#: actions/wp_ajax_wpae_preview.php:174
+#: actions/wp_ajax_wpae_preview.php:331
 msgid "Invalid XML"
 msgstr ""
 
-#: actions/wp_ajax_wpae_preview.php:177 actions/wp_ajax_wpae_preview.php:334
+#: actions/wp_ajax_wpae_preview.php:177
+#: actions/wp_ajax_wpae_preview.php:334
 msgid "Line"
 msgstr ""
 
-#: actions/wp_ajax_wpae_preview.php:178 actions/wp_ajax_wpae_preview.php:335
+#: actions/wp_ajax_wpae_preview.php:178
+#: actions/wp_ajax_wpae_preview.php:335
 msgid "Column"
 msgstr ""
 
-#: actions/wp_ajax_wpae_preview.php:179 actions/wp_ajax_wpae_preview.php:336
+#: actions/wp_ajax_wpae_preview.php:179
+#: actions/wp_ajax_wpae_preview.php:336
 msgid "Code"
 msgstr ""
 
@@ -268,7 +297,8 @@ msgstr ""
 msgid "Can't preview the document."
 msgstr ""
 
-#: actions/wp_ajax_wpae_preview.php:311 actions/wp_ajax_wpae_preview.php:352
+#: actions/wp_ajax_wpae_preview.php:311
+#: actions/wp_ajax_wpae_preview.php:352
 msgid "You can continue export or try to use &lt;data&gt; tag as root element."
 msgstr ""
 
@@ -288,13 +318,17 @@ msgstr ""
 msgid "Export is not defined."
 msgstr ""
 
-#: actions/wp_ajax_wpallexport.php:51 actions/wp_ajax_wpallexport.php:78
-#: views/admin/export/index.php:135 views/admin/export/index.php:170
+#: actions/wp_ajax_wpallexport.php:51
+#: actions/wp_ajax_wpallexport.php:78
+#: views/admin/export/index.php:135
+#: views/admin/export/index.php:170
 msgid "Upgrade to the Pro edition of WP All Export to Export Users"
 msgstr ""
 
-#: actions/wp_ajax_wpallexport.php:55 actions/wp_ajax_wpallexport.php:82
-#: views/admin/export/index.php:143 views/admin/export/index.php:175
+#: actions/wp_ajax_wpallexport.php:55
+#: actions/wp_ajax_wpallexport.php:82
+#: views/admin/export/index.php:143
+#: views/admin/export/index.php:175
 msgid "Upgrade to the Pro edition of WP All Export to Export Comments"
 msgstr ""
 
@@ -330,7 +364,8 @@ msgstr ""
 msgid "Main XML Tag equals to Single Record XML Tag."
 msgstr ""
 
-#: controllers/admin/export.php:290 controllers/admin/export.php:404
+#: controllers/admin/export.php:290
+#: controllers/admin/export.php:404
 #: controllers/admin/manage.php:218
 msgid "Options updated"
 msgstr ""
@@ -343,7 +378,8 @@ msgstr ""
 msgid "&raquo;"
 msgstr ""
 
-#: controllers/admin/manage.php:148 views/admin/manage/index.php:309
+#: controllers/admin/manage.php:148
+#: views/admin/manage/index.php:309
 msgid "Export canceled"
 msgstr ""
 
@@ -355,7 +391,8 @@ msgstr ""
 msgid "%d %s deleted"
 msgstr ""
 
-#: controllers/admin/manage.php:274 views/admin/manage/bulk.php:10
+#: controllers/admin/manage.php:274
+#: views/admin/manage/bulk.php:10
 msgid "export"
 msgid_plural "exports"
 msgstr[0] ""
@@ -373,7 +410,8 @@ msgstr ""
 msgid "File format not supported"
 msgstr ""
 
-#: controllers/admin/manage.php:454 controllers/admin/manage.php:459
+#: controllers/admin/manage.php:454
+#: controllers/admin/manage.php:459
 msgid "The exported file is missing and can't be downloaded. Please re-run your export to re-generate it."
 msgstr ""
 
@@ -433,11 +471,13 @@ msgstr ""
 msgid "WooCommerce Customers"
 msgstr ""
 
-#: helpers/pmxe_render_xml_element.php:44 helpers/pmxe_render_xml_text.php:9
+#: helpers/pmxe_render_xml_element.php:44
+#: helpers/pmxe_render_xml_text.php:9
 msgid "<strong>%s</strong> %s more"
 msgstr ""
 
-#: helpers/pmxe_render_xml_element.php:44 helpers/pmxe_render_xml_text.php:9
+#: helpers/pmxe_render_xml_element.php:44
+#: helpers/pmxe_render_xml_text.php:9
 msgid "element"
 msgid_plural "elements"
 msgstr[0] ""
@@ -447,7 +487,8 @@ msgstr[1] ""
 msgid "more"
 msgstr ""
 
-#: helpers/wp_all_export_get_cpt_name.php:10 views/admin/export/index.php:72
+#: helpers/wp_all_export_get_cpt_name.php:10
+#: views/admin/export/index.php:72
 msgid "Users"
 msgstr ""
 
@@ -464,7 +505,8 @@ msgstr ""
 msgid "Customer"
 msgstr ""
 
-#: helpers/wp_all_export_get_cpt_name.php:18 views/admin/export/index.php:68
+#: helpers/wp_all_export_get_cpt_name.php:18
+#: views/admin/export/index.php:68
 msgid "Comments"
 msgstr ""
 
@@ -501,7 +543,8 @@ msgstr ""
 msgid "You probably forgot to close a quote"
 msgstr ""
 
-#: libraries/XmlExportACF.php:990 libraries/XmlExportACF.php:1047
+#: libraries/XmlExportACF.php:990
+#: libraries/XmlExportACF.php:1047
 #: libraries/XmlExportACF.php:1076
 msgid "ACF"
 msgstr ""
@@ -526,17 +569,20 @@ msgstr ""
 msgid "Attachments"
 msgstr ""
 
-#: libraries/XmlExportEngine.php:299 libraries/XmlExportWooCommerce.php:512
+#: libraries/XmlExportEngine.php:299
+#: libraries/XmlExportWooCommerce.php:512
 #: views/admin/export/index.php:64
 msgid "Taxonomies"
 msgstr ""
 
-#: libraries/XmlExportEngine.php:303 libraries/XmlExportWooCommerce.php:516
+#: libraries/XmlExportEngine.php:303
+#: libraries/XmlExportWooCommerce.php:516
 #: libraries/XmlExportWooCommerceOrder.php:1217
 msgid "Custom Fields"
 msgstr ""
 
-#: libraries/XmlExportEngine.php:307 libraries/XmlExportUser.php:230
+#: libraries/XmlExportEngine.php:307
+#: libraries/XmlExportUser.php:230
 #: libraries/XmlExportWooCommerce.php:368
 #: libraries/XmlExportWooCommerceCoupon.php:176
 #: libraries/XmlExportWooCommerceOrder.php:1221
@@ -551,7 +597,8 @@ msgstr ""
 msgid "WP Query field is required"
 msgstr ""
 
-#: libraries/XmlExportEngine.php:659 libraries/XmlExportEngine.php:705
+#: libraries/XmlExportEngine.php:659
+#: libraries/XmlExportEngine.php:705
 #: libraries/XmlExportWooCommerceOrder.php:958
 #: libraries/XmlExportWooCommerceOrder.php:996
 msgid "All"
@@ -586,11 +633,13 @@ msgstr ""
 msgid "Term Meta"
 msgstr ""
 
-#: libraries/XmlExportUser.php:212 libraries/XmlExportUser.php:223
+#: libraries/XmlExportUser.php:212
+#: libraries/XmlExportUser.php:223
 msgid "Address"
 msgstr ""
 
-#: libraries/XmlExportUser.php:321 libraries/XmlExportWooCommerceOrder.php:1313
+#: libraries/XmlExportUser.php:321
+#: libraries/XmlExportWooCommerceOrder.php:1313
 msgid "Customer User ID"
 msgstr ""
 
@@ -829,7 +878,8 @@ msgid "Customer Account Email Address"
 msgstr ""
 
 #: models/export/record.php:63
-msgid "The other two files in this zip are the export file containing all of your data and the import template for WP All Import. \n"
+msgid ""
+"The other two files in this zip are the export file containing all of your data and the import template for WP All Import. \n"
 "\n"
 "To import this data, create a new import with WP All Import and upload this zip file."
 msgstr ""
@@ -838,14 +888,20 @@ msgstr ""
 msgid "Upgrade to the Pro edition of WP All Export to Add Filters"
 msgstr ""
 
-#: views/admin/export/blocks/filters.php:3 views/admin/export/index.php:136
-#: views/admin/export/index.php:140 views/admin/export/index.php:144
-#: views/admin/export/index.php:148 views/admin/export/index.php:171
-#: views/admin/export/index.php:176 views/admin/export/template.php:345
-#: views/admin/export/template.php:471 views/admin/export/template.php:526
+#: views/admin/export/blocks/filters.php:3
+#: views/admin/export/index.php:136
+#: views/admin/export/index.php:140
+#: views/admin/export/index.php:144
+#: views/admin/export/index.php:148
+#: views/admin/export/index.php:171
+#: views/admin/export/index.php:176
+#: views/admin/export/template.php:345
+#: views/admin/export/template.php:471
+#: views/admin/export/template.php:526
 #: views/admin/export/template/add_new_field.php:22
 #: views/admin/export/template/advanced_field_options.php:63
-#: views/admin/manage/scheduling.php:7 views/admin/settings/index.php:111
+#: views/admin/manage/scheduling.php:7
+#: views/admin/settings/index.php:111
 #: views/admin/settings/index.php:135
 msgid "If you already own it, remove the free edition and install the Pro edition."
 msgstr ""
@@ -894,14 +950,18 @@ msgstr ""
 msgid "Strict matching requires all variations to pass in order for the product to be exported. Permissive matching allows the product to be exported if any of the variations pass."
 msgstr ""
 
-#: views/admin/export/index.php:10 views/admin/export/options.php:21
-#: views/admin/export/process.php:10 views/admin/export/template.php:8
+#: views/admin/export/index.php:10
+#: views/admin/export/options.php:21
+#: views/admin/export/process.php:10
+#: views/admin/export/template.php:8
 #: views/admin/manage/update.php:22
 msgid "Export to XML / CSV"
 msgstr ""
 
-#: views/admin/export/index.php:13 views/admin/export/options.php:24
-#: views/admin/export/process.php:13 views/admin/export/template.php:14
+#: views/admin/export/index.php:13
+#: views/admin/export/options.php:24
+#: views/admin/export/process.php:13
+#: views/admin/export/template.php:14
 #: views/admin/manage/update.php:25
 msgid "Documentation"
 msgstr ""
@@ -946,30 +1006,41 @@ msgstr ""
 msgid "Comment Query"
 msgstr ""
 
-#: views/admin/export/index.php:216 views/admin/export/options.php:105
-#: views/admin/export/process.php:102 views/admin/export/template.php:551
-#: views/admin/manage/index.php:377 views/admin/manage/scheduling.php:62
-#: views/admin/manage/templates.php:19 views/admin/manage/update.php:102
+#: views/admin/export/index.php:216
+#: views/admin/export/options.php:105
+#: views/admin/export/process.php:102
+#: views/admin/export/template.php:551
+#: views/admin/manage/index.php:377
+#: views/admin/manage/scheduling.php:62
+#: views/admin/manage/templates.php:19
+#: views/admin/manage/update.php:102
 #: views/admin/settings/index.php:150
 msgid "Created by"
 msgstr ""
 
-#: views/admin/export/options.php:3 views/admin/export/options.php:54
-#: views/admin/export/options.php:94 views/admin/manage/update.php:3
-#: views/admin/manage/update.php:55 views/admin/manage/update.php:95
+#: views/admin/export/options.php:3
+#: views/admin/export/options.php:54
+#: views/admin/export/options.php:94
+#: views/admin/manage/update.php:3
+#: views/admin/manage/update.php:55
+#: views/admin/manage/update.php:95
 msgid "Confirm & Run Export"
 msgstr ""
 
-#: views/admin/export/options.php:4 views/admin/export/options.php:98
-#: views/admin/manage/update.php:4 views/admin/manage/update.php:93
+#: views/admin/export/options.php:4
+#: views/admin/export/options.php:98
+#: views/admin/manage/update.php:4
+#: views/admin/manage/update.php:93
 msgid "Save Export Configuration"
 msgstr ""
 
-#: views/admin/export/options.php:92 views/admin/export/template.php:542
+#: views/admin/export/options.php:92
+#: views/admin/export/template.php:542
 msgid "Back"
 msgstr ""
 
-#: views/admin/export/options.php:97 views/admin/export/template.php:539
+#: views/admin/export/options.php:97
+#: views/admin/export/template.php:539
 msgid "Back to Manage Exports"
 msgstr ""
 
@@ -1046,7 +1117,8 @@ msgstr ""
 msgid "Time Elapsed"
 msgstr ""
 
-#: views/admin/export/process.php:32 views/admin/export/process.php:67
+#: views/admin/export/process.php:32
+#: views/admin/export/process.php:67
 msgid "Exported"
 msgstr ""
 
@@ -1062,11 +1134,13 @@ msgstr ""
 msgid "Download Data"
 msgstr ""
 
-#: views/admin/export/process.php:86 views/admin/manage/index.php:152
+#: views/admin/export/process.php:86
+#: views/admin/manage/index.php:152
 msgid "Split %ss"
 msgstr ""
 
-#: views/admin/export/process.php:91 views/admin/manage/index.php:140
+#: views/admin/export/process.php:91
+#: views/admin/manage/index.php:140
 #: views/admin/manage/index.php:147
 msgid "Bundle"
 msgstr ""
@@ -1099,11 +1173,13 @@ msgstr ""
 msgid "Clear All"
 msgstr ""
 
-#: views/admin/export/template.php:198 views/admin/export/template.php:392
+#: views/admin/export/template.php:198
+#: views/admin/export/template.php:392
 msgid "Preview"
 msgstr ""
 
-#: views/admin/export/template.php:208 views/admin/export/template.php:266
+#: views/admin/export/template.php:208
+#: views/admin/export/template.php:266
 #: views/admin/export/template.php:401
 msgid "Advanced Options"
 msgstr ""
@@ -1116,23 +1192,28 @@ msgstr ""
 msgid "Single %s XML Element"
 msgstr ""
 
-#: views/admin/export/template.php:235 views/admin/export/template.php:408
+#: views/admin/export/template.php:235
+#: views/admin/export/template.php:408
 msgid "There are certain characters that cannot be included in an XML file unless they are wrapped in CDATA tags.<br/><a target='_blank' href='%s'>Click here to read more about CDATA tags.</a>"
 msgstr ""
 
-#: views/admin/export/template.php:238 views/admin/export/template.php:415
+#: views/admin/export/template.php:238
+#: views/admin/export/template.php:415
 msgid "Automatically wrap data in CDATA tags when it contains illegal characters"
 msgstr ""
 
-#: views/admin/export/template.php:242 views/admin/export/template.php:423
+#: views/admin/export/template.php:242
+#: views/admin/export/template.php:423
 msgid "Always wrap data in CDATA tags"
 msgstr ""
 
-#: views/admin/export/template.php:246 views/admin/export/template.php:431
+#: views/admin/export/template.php:246
+#: views/admin/export/template.php:431
 msgid "Never wrap data in CDATA tags"
 msgstr ""
 
-#: views/admin/export/template.php:248 views/admin/export/template.php:434
+#: views/admin/export/template.php:248
+#: views/admin/export/template.php:434
 msgid "Warning: This may result in an invalid XML file"
 msgstr ""
 
@@ -1256,7 +1337,8 @@ msgstr ""
 msgid "Add Field To Export"
 msgstr ""
 
-#: views/admin/export/template.php:583 views/admin/export/template.php:593
+#: views/admin/export/template.php:583
+#: views/admin/export/template.php:593
 msgid "Edit Export Field"
 msgstr ""
 
@@ -1273,7 +1355,8 @@ msgid "What would you like to name the column/element in your exported file?"
 msgstr ""
 
 #: views/admin/export/template/add_new_field.php:28
-#: views/admin/manage/index.php:52 views/admin/manage/index.php:155
+#: views/admin/manage/index.php:52
+#: views/admin/manage/index.php:155
 #: views/admin/manage/index.php:366
 msgid "Delete"
 msgstr ""
@@ -1489,7 +1572,8 @@ msgstr ""
 msgid "Are you sure you want to delete <strong>%s</strong> export?"
 msgstr ""
 
-#: views/admin/manage/index.php:18 views/admin/manage/index.php:20
+#: views/admin/manage/index.php:18
+#: views/admin/manage/index.php:20
 msgid "Search Exports"
 msgstr ""
 
@@ -1513,11 +1597,13 @@ msgstr ""
 msgid "Info & Options"
 msgstr ""
 
-#: views/admin/manage/index.php:51 views/admin/manage/index.php:364
+#: views/admin/manage/index.php:51
+#: views/admin/manage/index.php:364
 msgid "Bulk Actions"
 msgstr ""
 
-#: views/admin/manage/index.php:54 views/admin/manage/index.php:372
+#: views/admin/manage/index.php:54
+#: views/admin/manage/index.php:372
 msgid "Apply"
 msgstr ""
 
@@ -1537,7 +1623,8 @@ msgstr ""
 msgid "Export Settings"
 msgstr ""
 
-#: views/admin/manage/index.php:163 views/admin/manage/scheduling.php:2
+#: views/admin/manage/index.php:163
+#: views/admin/manage/scheduling.php:2
 msgid "Cron Scheduling"
 msgstr ""
 
@@ -1545,7 +1632,8 @@ msgstr ""
 msgid "Import with WP All Import"
 msgstr ""
 
-#: views/admin/manage/index.php:225 views/admin/manage/templates.php:2
+#: views/admin/manage/index.php:225
+#: views/admin/manage/templates.php:2
 msgid "Download Import Templates"
 msgstr ""
 
@@ -1561,7 +1649,8 @@ msgstr ""
 msgid "triggered with cron"
 msgstr ""
 
-#: views/admin/manage/index.php:272 views/admin/manage/index.php:287
+#: views/admin/manage/index.php:272
+#: views/admin/manage/index.php:287
 #: views/admin/manage/index.php:301
 msgid "last activity %s ago"
 msgstr ""
@@ -1666,7 +1755,8 @@ msgstr ""
 msgid "To schedule the export to run once every 24 hours, run the trigger script every 24 hours. Most hosts require you to use “wget” to access a URL. Ask your host for details."
 msgstr ""
 
-#: views/admin/manage/scheduling.php:36 views/admin/manage/scheduling.php:48
+#: views/admin/manage/scheduling.php:36
+#: views/admin/manage/scheduling.php:48
 msgid "Example:"
 msgstr ""
 
@@ -1738,7 +1828,8 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: views/admin/settings/index.php:70 views/admin/settings/index.php:73
+#: views/admin/settings/index.php:70
+#: views/admin/settings/index.php:73
 msgid "Secure Mode"
 msgstr ""
 
@@ -1786,22 +1877,68 @@ msgstr ""
 msgid "Please de-activate and remove the free version of the WP All Export before activating the paid version."
 msgstr ""
 
-#: wp-all-export.php:322 wp-all-export.php:326
+#: wp-all-export.php:322
+#: wp-all-export.php:326
 msgid "Uploads folder %s must be writable"
 msgstr ""
 
 #. Plugin URI of the plugin/theme
-#: 
 msgid "http://www.wpallimport.com/export/"
 msgstr ""
 
 #. Description of the plugin/theme
-#: 
+#. Description of the plugin
+#: wp-all-export.php
 msgid "Export any post type to a CSV or XML file. Edit the exported data, and then re-import it later using WP All Import."
 msgstr ""
 
 #. Author of the plugin/theme
-#: 
+#. Author of the plugin
+#: wp-all-export.php
 msgid "Soflyy"
 msgstr ""
 
+#. Plugin URI of the plugin
+#: wp-all-export.php
+msgid "http://www.wpallimport.com/upgrade-to-wp-all-export-pro/?utm_source=export-plugin-free&utm_medium=wp-plugins-page&utm_campaign=upgrade-to-pro"
+msgstr ""
+
+#: classes/telemetry.php:140
+msgid "You do not have permission to change usage tracking."
+msgstr ""
+
+#: views/admin/settings/telemetry.php:9
+msgid "Usage Tracking"
+msgstr ""
+
+#: views/admin/settings/telemetry.php:10
+msgid "Allow Usage Tracking"
+msgstr ""
+
+#: views/admin/settings/telemetry.php:11
+msgid "By allowing us to track usage data, we'll know which features, add-ons and import types to improve first."
+msgstr ""
+
+#: views/admin/settings/telemetry.php:11
+msgid "This setting applies to WP All Import and WP All Export."
+msgstr ""
+
+#: views/admin/settings/telemetry.php:12
+msgid "Save Settings"
+msgstr ""
+
+#: views/admin/telemetry-notice.php:9
+msgid "Help make WP All Export better"
+msgstr ""
+
+#: views/admin/telemetry-notice.php:10
+msgid "Share how you use WP All Import and WP All Export, and we'll know which features, add-ons and import types to improve first. You can change this anytime in Settings."
+msgstr ""
+
+#: views/admin/telemetry-notice.php:12
+msgid "Allow"
+msgstr ""
+
+#: views/admin/telemetry-notice.php:13
+msgid "No thanks"
+msgstr ""

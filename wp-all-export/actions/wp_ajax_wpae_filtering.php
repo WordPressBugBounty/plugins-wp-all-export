@@ -32,7 +32,7 @@ function pmxe_wp_ajax_wpae_filtering(){
 		$exportqueryPostType = [];
 
 		if ( isset( $post['exportquery'] ) && is_object( $post['exportquery'] ) && property_exists( $post['exportquery'], 'query' ) && ! empty( $post['exportquery']->query['post_type'] ) ) {
-			$exportqueryPostType = [ $post['exportquery']->query['post_type'] ];
+			$exportqueryPostType = is_array($post['exportquery']->query['post_type']) ? $post['exportquery']->query['post_type'] : [ $post['exportquery']->query['post_type'] ];
 		}
 
 		if ( empty( $postTypes ) ) {

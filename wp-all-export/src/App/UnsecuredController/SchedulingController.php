@@ -73,7 +73,7 @@ class SchedulingController extends BaseController
         $export = new \PMXE_Export_Record();
         $export->getById($exportId);
 
-        $this->disableExportsThatDontHaveAddon($export);
+        $this->disableExportsThatDontHaveAddon($export, true);
 
         if ($export->isEmpty()) {
             return new JsonResponse(array('message' => 'Export not found'), 404);
@@ -102,11 +102,11 @@ class SchedulingController extends BaseController
             try {
                 $export->set(array('canceled' => 0))->execute($logger, true);
             } catch (AddonNotFoundException $e) {
-                $this->denyScheduledRun($e->getMessage());
+                $this->denyScheduledRun($e->getMessage(), $export);
             }
             if (!(int)$export->triggered and !(int)$export->processing) {
                 $this->scheduledExportService->process($export);
-                return new JsonResponse(array('Export #' . $exportId . ' complete'), 201);
+                return new JsonResponse(array('Export #' . $exportId . ' complete'), 201, $this->runHeaders($export));
             } else {
                 return new JsonResponse(array('message' => 'Records Processed ' . (int)$export->exported . '.'));
             }
@@ -118,6 +118,28 @@ class SchedulingController extends BaseController
         return new JsonResponse(array("message" => "Can't process"), 500);
     }
 
+    /** Automatic Scheduling service data, independent of optional plugin telemetry. */
+    private function runHeaders($export)
+    {
+        $headers = array();
+        $types = array();
+        foreach ((array) ($export->options['cpt'] ?? array()) as $type) {
+            if (is_string($type) && preg_match('/^[a-z0-9_-]{1,64}$/D', $type)) {
+                // As in ExportProperties: a Gravity Forms ID is not a post type.
+                $types[] = strpos($type, 'custom_') === 0 ? 'custom' : $type;
+            }
+        }
+        $types = array_values(array_unique($types));
+        // The service header accepts a single slug, not a comma-separated list.
+        if (count($types) === 1) {
+            $headers['X-WPAI-Run-Post-Type'] = $types[0];
+        }
+        if (isset($export->exported)) {
+            $headers['X-WPAI-Run-Records'] = (string) max(0, (int) $export->exported);
+        }
+        return $headers;
+    }
+
     public function versionAction()
     {
         return new JsonResponse(array('version' => self::VERSION));
@@ -126,6 +148,13 @@ class SchedulingController extends BaseController
     /**
      * @return bool
      */
+    private function hasQueryPostType($export)
+    {
+        $query = isset($export->options['exportquery']) ? $export->options['exportquery'] : null;
+
+        return is_object($query) && property_exists($query, 'query');
+    }
+
     private function isRequestValid()
     {
         $cron_job_key = \PMXE_Plugin::getInstance()->getOption('cron_job_key');
@@ -141,7 +170,7 @@ class SchedulingController extends BaseController
     /**
      * @param $export
      */
-    private function disableExportsThatDontHaveAddon($export)
+    private function disableExportsThatDontHaveAddon($export, $isProcessing = false)
     {
         // Authenticated scheduled request: let the addon-installer SDK self-heal a missing
         // companion before the add-on checks below decide whether to stop the export.
@@ -161,23 +190,26 @@ class SchedulingController extends BaseController
             ||
             ($export->options['export_type'] == 'advanced' && $export->options['wp_query_selector'] == 'wp_user_query' && !$addons->isUserAddonActive())
         ) {
-            $this->denyScheduledRun(\__('The User Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export'));
+            \PMXE_Telemetry::addon_required('user', $export->options, $export);
+            $this->denyScheduledRun(\__('The User Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export'), $isProcessing ? $export : null);
         }
 
 	    if (
 		    (( (in_array('product', $cpt) && \class_exists('WooCommerce') && !$addons->isWooCommerceProductAddonActive()) || (in_array('shop_order', $cpt) && !$addons->isWooCommerceOrderAddonActive()) || in_array('shop_coupon', $cpt) || in_array('shop_review', $cpt) ) && !$addons->isWooCommerceAddonActive())
 		    ||
-		    ($export->options['export_type'] == 'advanced' && in_array($export->options['exportquery']->query['post_type'], array('shop_coupon')) && !$addons->isWooCommerceAddonActive())
+		    ($export->options['export_type'] == 'advanced' && $this->hasQueryPostType($export) && in_array($export->options['exportquery']->query['post_type'], array('shop_coupon')) && !$addons->isWooCommerceAddonActive())
 		    ||
-		    ($export->options['export_type'] == 'advanced' && in_array($export->options['exportquery']->query['post_type'], array('shop_order')) && !$addons->isWooCommerceAddonActive() && !$addons->isWooCommerceOrderAddonActive())
+		    ($export->options['export_type'] == 'advanced' && $this->hasQueryPostType($export) && in_array($export->options['exportquery']->query['post_type'], array('shop_order')) && !$addons->isWooCommerceAddonActive() && !$addons->isWooCommerceOrderAddonActive())
 		    ||
-		    ($export->options['export_type'] == 'advanced' && in_array($export->options['exportquery']->query['post_type'], array(array('product', 'product_variation'), )) && !$addons->isWooCommerceAddonActive() && !$addons->isWooCommerceProductAddonActive())
+		    ($export->options['export_type'] == 'advanced' && $this->hasQueryPostType($export) && in_array($export->options['exportquery']->query['post_type'], array(array('product', 'product_variation'), )) && !$addons->isWooCommerceAddonActive() && !$addons->isWooCommerceProductAddonActive())
 	    ) {
-            $this->denyScheduledRun(\__('The WooCommerce Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export'));
+            \PMXE_Telemetry::addon_required('woocommerce', $export->options, $export);
+            $this->denyScheduledRun(\__('The WooCommerce Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export'), $isProcessing ? $export : null);
         }
 
         if(in_array('acf', $export->options['cc_type']) && !$addons->isAcfAddonActive()) {
-            $this->denyScheduledRun(\__('The ACF Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export'));
+            \PMXE_Telemetry::addon_required('acf', $export->options, $export);
+            $this->denyScheduledRun(\__('The ACF Export Add-On Pro is required to run this export. You can download the add-on here: <a href="http://www.wpallimport.com/portal/" target="_blank">http://www.wpallimport.com/portal/</a>', 'wp-all-export'), $isProcessing ? $export : null);
         }
 
     }
@@ -192,9 +224,9 @@ class SchedulingController extends BaseController
      * @param string $message
      * @return void
      */
-    private function denyScheduledRun($message)
+    private function denyScheduledRun($message, $export = null)
     {
-        $response = new JsonResponse(array('message' => $message), 424);
+        $response = new JsonResponse(array('message' => $message), 424, $export === null ? array() : $this->runHeaders($export));
         $response->render();
     }
 

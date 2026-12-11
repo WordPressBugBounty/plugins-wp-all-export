@@ -84,13 +84,15 @@ final class XmlExportCpt
                 $element_name_ns = '';
 
                 if ($is_xml_export) {
-                    $element_name = (!empty($fieldName)) ? preg_replace('/[^a-z0-9_:-]/i', '', $fieldName) : 'untitled_' . $ID;
+                    $element_name = wp_all_export_filter_xml_element_name($fieldName, $ID);
 
                     if (strpos($element_name, ":") !== false) {
                         $element_name_parts = explode(":", $element_name);
                         $element_name_ns = (empty($element_name_parts[0])) ? '' : $element_name_parts[0];
                         $element_name = (empty($element_name_parts[1])) ? 'untitled_' . $ID : preg_replace('/[^a-z0-9_-]/i', '', $element_name_parts[1]);
                     }
+
+                    $element_name = empty($element_name) ? 'untitled_' . $ID : $element_name;
                 }
 
                 $addons = XmlExportEngine::get_addons();

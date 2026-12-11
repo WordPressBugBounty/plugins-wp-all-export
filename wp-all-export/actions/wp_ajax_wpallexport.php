@@ -42,7 +42,7 @@ function pmxe_wp_ajax_wpallexport()
 		$exportqueryPostType = [];
 
 		if ( isset( $exportOptions['exportquery'] ) && is_object( $exportOptions['exportquery'] ) && property_exists( $exportOptions['exportquery'], 'query' ) && ! empty( $exportOptions['exportquery']->query['post_type'] ) ) {
-			$exportqueryPostType = [ $exportOptions['exportquery']->query['post_type'] ];
+			$exportqueryPostType = is_array($exportOptions['exportquery']->query['post_type']) ? $exportOptions['exportquery']->query['post_type'] : [ $exportOptions['exportquery']->query['post_type'] ];
 		}
 
 		if ( empty( $postTypes ) ) {

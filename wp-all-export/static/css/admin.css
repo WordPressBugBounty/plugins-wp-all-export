@@ -4612,6 +4612,10 @@ input label {
     margin-top: -60px;
 }
 
+.wpallexport-plugin .wpallexport-negative-margin.wpallexport-has-pager .wpallexport-cta-text-link {
+    margin-top: 0;
+}
+
 .wpallexport-plugin .wpallexport-cta-text-link img {
     padding-top: 14px;
     padding-bottom: 10px;
